@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>领世文学 · 初中作文自主学习中心</title>
+<link rel="icon" href="src/book.svg"><link rel="stylesheet" href="src/study.css">
+<script defer src="data/library.js"></script><script defer src="src/search.js"></script>
+<script defer src="src/essay_prompt_matcher.js"></script><script defer src="src/task_matcher.js"></script>
+<script defer src="src/title_suggestions.js"></script><script defer src="src/system_matcher.js"></script>
+<script defer src="src/system_titles.js"></script><script defer src="src/guard.js"></script>
+<script defer src="src/lessons.js"></script><script defer src="src/app.js"></script><script defer src="integration-child.js"></script>
+</head><body>
+<header><div class="wrap head"><a class="brand" href="#home"><img src="src/book.svg" alt="" width="34" height="34"><span>领世文学<small>初中作文自主学习中心</small></span></a>
+<nav aria-label="学习入口"><button id="modeMatch" data-view="home">审题选材</button><button data-view="find">找素材</button><button data-view="skills">学写法</button><button id="modeClassic" data-view="read">读范文</button><button data-view="notes">我的素材库</button></nav></div></header>
+<main class="wrap">
+<section id="smartPanel">
+<div id="start">
+<div class="desk"><section class="work">
+<h1>这道作文题，可以怎么写？</h1>
+<form id="ask"><label class="hidden" for="prompt">作文题目或材料</label>
+<textarea id="prompt" placeholder="输入题目，或把材料和写作要求一起粘贴进来…" rows="4" required maxlength="6000"></textarea>
+<div id="limits" hidden><label for="extra">一定要写什么，哪些内容不能写？</label><textarea id="extra" placeholder="比如，必须是初一亲身经历的事" rows="2" maxlength="1000"></textarea></div>
+<div class="tools"><button type="button" id="more" aria-controls="limits" aria-expanded="false">＋ 补充限制</button><button type="reset" class="muted">清空</button><button class="go" id="submit">开始审题　→</button></div></form>
+<div class="examples"><span>试一试</span><button>我的拿手好戏</button><button>____让我成长</button><button>材料作文示例</button></div>
+</section><aside id="daily"></aside></div>
+<div class="paths"><div class="sectionTitle"><h2>换个地方开始</h2></div>
+<button data-view="find"><em>01</em><b>我不知道写什么</b><span>从一件亲身经历找起</span><i>找素材　→</i></button>
+<button data-view="skills"><em>02</em><b>我想把文章写得更好</b><span>练开头、写细节、理清顺序</span><i>学写法　→</i></button>
+<button data-view="read"><em>03</em><b>我想读一篇好作文</b><span>按素材、立意和写法查找 65 篇范文</span><i>读范文　→</i></button>
+<button data-view="notes"><em>04</em><b>我想记下自己的故事</b><span>保存素材、片段和收藏的范文</span><i>我的素材库　→</i></button>
+</div></div>
+<section id="results" tabindex="-1" hidden></section>
+</section>
+<section id="find" hidden></section>
+<section id="skills" hidden></section>
+<section id="read" hidden>
+<h1>读范文</h1>
+<div class="searchline"><input id="query" type="search" placeholder="搜篇名、人物、物件或写法" aria-label="检索范文"><select id="scope" aria-label="范围"><option value="all">全部内容</option><option value="content">事件与原文</option><option value="technique">写作方法</option></select><button id="reset">清除筛选</button></div>
+<div id="filters"></div><div id="counts" class="sectionTitle" aria-live="polite"></div><div id="library"></div><button id="load">再看 10 篇 ↓</button>
+</section>
+<section id="notes" hidden></section>
+<footer><span>领世文学　·　初中作文自主学习中心</span><button id="how">使用说明</button></footer>
+</main>
+<dialog id="reader" aria-labelledby="readingTitle"><div class="bar"><button id="close">← 返回</button><button id="analysis">读写法</button><button id="bodyBtn">读全文</button><button id="font">字号＋</button><button id="keep">收藏</button></div><article id="article"></article></dialog>
+<div id="status" role="status"></div>
+</body></html>
