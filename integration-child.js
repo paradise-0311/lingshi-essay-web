@@ -9,7 +9,7 @@
   let lastCommand = 0;
   function report() {
     window.parent.postMessage({
-      type:'kq:essay:status', essayCount:window.ESSAY_SMART_APP?.getStatus().essayCount || 65,
+      type:'kq:essay:status', essayCount:window.ESSAY_SMART_APP?.getStatus().essayCount ?? window.ESSAY_CORPUS?.essays?.length ?? 0,
       mode:$('smartPanel')?.hidden ? 'search' : 'match'
     }, '*');
   }

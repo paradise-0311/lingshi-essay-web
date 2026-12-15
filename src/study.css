@@ -238,3 +238,76 @@ article summary{font-size:16px}
 #notes input+details{margin-top:13px;padding-left:2px}
 #status{pointer-events:none}
 
+/* Student topic directory */
+#find{max-width:1080px}
+.gMast,.gOwn,.gTitleRow,.gHeadline,.gResultHead,.gSearch,.gHot,.gTabs,.gRelated{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.gMast h1,.gOwn h2,.gHeadline h2,.gResultHead h3{margin:0}
+.gSearch{width:min(51%,510px);gap:8px}
+.gSearch .go{white-space:nowrap;padding:11px 20px}
+.gHot,.gTabs,.gRelated{justify-content:flex-start;flex-wrap:wrap;gap:3px 7px}
+.gHot{padding:16px 0 23px}
+.gHot span,.gRelated span,.gResultHead span{font-size:14px;color:var(--note)}
+.gHot .gWrite{margin-left:auto}
+.gHot .opt,.gTabs .opt{font-size:15px;padding:7px 12px}
+.gPanes{display:grid;grid-template-columns:minmax(240px,31%) minmax(0,1fr);gap:clamp(26px,5vw,68px);border-top:1px solid #92aa9e}
+.gShelf{display:grid;grid-template-columns:26px 1fr 12px;align-items:center;text-align:left;padding:15px 11px 15px 12px;width:100%;border-bottom:1px solid var(--trim);gap:5px;min-height:82px}
+.gShelf i{align-self:start;line-height:1.8;font-family:Georgia,serif;color:#678174}
+.gShelf b{font-size:23px;font-weight:400}
+.gShelf strong{display:block;font:700 19px/1.5 var(--book);color:var(--ink)}
+.gCaption span{display:block;margin-top:3px;font-size:14px;color:#50655f;line-height:1.6}
+.gShelf:hover,.gShelf[aria-pressed=true]{background:#e8efe7}
+.gShelf[aria-pressed=true]{box-shadow:inset 3px 0 var(--green)}
+.gShelf[aria-pressed=true] strong,.gTitle:hover{color:var(--green)}
+.gDetail{padding:23px 0 0;scroll-margin:12px;min-width:0}
+.gTabs{margin:13px 0 18px;gap:4px 9px}
+.gTabs .opt{background:#edf1ec}
+.gTabs .opt[aria-pressed=true]{background:var(--green)}
+.gResultHead{justify-content:flex-start;margin:16px 0 4px;align-items:baseline}
+.gResultHead span{flex-shrink:0}
+.gResultHead h3{font-weight:bold;color:#81532f;font-size:19px}
+.gPreview{margin:2px 0 15px;font-size:15px;color:var(--note)}
+.gItem{padding:11px 0 15px;border-top:1px solid var(--trim)}
+.gItem p{margin:0;color:var(--body);line-height:1.7}
+.gTitle{font:700 21px/1.55 var(--book);color:var(--ink);text-align:left;padding-left:0}
+.gStudy,.gHit{white-space:nowrap;font-size:14px;padding:4px 0}
+.gHit{white-space:normal;text-align:left}
+.gItem .gTitle:hover,.gRelated button:hover{text-decoration:underline;text-underline-offset:5px}
+.gRelated{padding-left:110px;font-size:14px;margin:-5px 0 10px}
+.gRelated button{font-size:14px;text-decoration:underline;text-decoration-color:#9dbab0;text-underline-offset:4px}
+.gOwn{padding-top:28px;border-top:1px solid #92aa9e;margin-top:32px}
+.gOwn button{flex-shrink:0}
+.guideLabel{background:#f5eddf;color:#704921}
+@media(max-width:850px){.gHot .gWrite{margin-left:0}.gHot{gap:4px}.gHot .opt{padding:6px 9px}}
+@media(max-width:720px){
+.gMast,.gPanes{display:block}.gSearch{width:100%;margin-top:12px}.gSearch input{padding:9px 10px;line-height:1.5}.gSearch .go{padding:10px 14px}
+.gHot{padding:10px 0 13px;gap:2px 3px}.gHot span{display:none}
+.gHot .opt,.gTabs .opt,.gHot button{padding:7px 8px;font-size:14px}
+.gIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gShelf{display:block;min-height:85px;padding:10px 9px;text-align:left;align-self:stretch}
+.gShelf:nth-child(odd){border-right:1px solid var(--trim)}
+.gShelf i,.gShelf b{display:none}
+.gCaption strong{font-size:17px}
+.gCaption span{font-size:13px;line-height:1.55}
+.gResultHead,.gHeadline{margin:0 0 4px}
+.gPreview{font-size:14px;margin-bottom:10px}
+.gTabs{gap:5px;margin:9px 0 17px}
+.gItem{padding:8px 0 11px}.gTitle{font-size:18px}.gItem p{font-size:15px}
+.gRelated{padding-left:0;gap:3px}.gRelated button{font-size:14px}
+.gOwn h2{font-size:19px}.gOwn button{font-size:14px}
+}
+@media(max-width:365px){.gHot .opt,.gHot button,.gTabs .opt{padding:7px 5px}.gCaption strong{font-size:16px}.gShelf{padding:9px 7px}.gOwn{gap:3px}.gOwn h2{font-size:17px}}
+.gBack{display:none}
+.gCaption .gExamples span{display:inline-block;white-space:nowrap;margin-top:0}
+.gTabs button:last-child:not([aria-pressed=true]){background:transparent;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:720px){
+.gBack{display:block;font-size:14px}
+.gIndex{scroll-margin:10px}
+.gPanes.isSearching .gIndex{display:none}
+.gCaption .gExamples{display:flex;flex-wrap:wrap}
+.gPanes.isSearching .gDetail{padding-top:12px}
+.gHeadline h2{font-size:20px}
+.gHeadline button{flex-shrink:0}
+.gShelf{min-height:88px}
+.gTabs .opt{min-height:42px}
+}
+@media(max-width:345px){.gCaption .gExamples span{font-size:12px}.gSearch input{font-size:15px}}

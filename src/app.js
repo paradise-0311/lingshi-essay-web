@@ -12,7 +12,7 @@ const label=(t,cls='')=>make('span',t,'label '+cls);
 const h=t=>make('h1',t),p=t=>make('p',t),hint=t=>make('p',t,'muted'),sub=t=>make('h3',t);
 const ids=[...A.ideas,...T.materials,...T.methods],name=k=>ids.find(x=>x.id===k)?.name||'可以有几种读法';
 const idea=p=>name(p.primary_intent?.intent_id),directions=v=>[v.primary_intent,...v.secondary_intents].filter(Boolean);
-const marks=v=>node('chips',label(name(v.material.primary)),label(idea(v),'green'),...v.secondary_intents.map(x=>label('也能读出 · '+name(x.intent_id),'soft')),label(v.actual_methods[0].method_name,'purple'));
+const marks=v=>node('chips',label(v.essay_id==='FW-0119'?'自然观察':name(v.material.primary)),...(v.teaching?[label(v.teaching.label,'guideLabel')]:[]),label(idea(v),'green'),...v.secondary_intents.map(x=>label('也能读出 · '+name(x.intent_id),'soft')),label(v.actual_methods[0].method_name,'purple'));
 const unique=v=>[...new Set(v.filter(Boolean))],focus=(n)=>{n.setAttribute('tabindex','-1');n.focus({preventScroll:true});n.scrollIntoView({block:'start'})};
 const say=t=>{$('status').textContent=t;clearTimeout(say.id);say.id=setTimeout(()=>$('status').textContent='',2900)};
 let mode='home',active=null,previous=null,results=null,focusIntent='',all=false,saved=[],stars=[],sessionOnly=false,reading='',noteDraft=null;
@@ -34,9 +34,19 @@ function view(k,scroll=true){
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>view(b.dataset.view);
 document.querySelector('.brand').onclick=e=>{e.preventDefault();view('home')};
 function home(){$('start').hidden=false;$('results').hidden=true}
+function workshop(id,stage=0,angleIndex=-1){
+ if(reader.open)reader.close();
+ ESSAY_WORKSHOP.open(id,stage,{angleIndex,save:x=>{saveNote(x);$('status').textContent='';return !sessionOnly},notes:()=>{noteDraft=null;view('notes')},refresh:()=>{if(mode==='notes')notebook()}});
+}
 const daily=$('daily'),first=A.items[0],key=first.essay_id;
 const excerpt=books.get(key).paragraphs[3].text.match(/两辆自行车[^。]+。/)[0];
 daily.append(make('strong','今天读一段'),make('blockquote',excerpt),button('《'+first.title+'》　读原文 ↗',()=>openRead(key,'P4')));
+const resumeCourse=()=>{
+ const resume=ESSAY_WORKSHOP.resume();
+ const id=resume?.id||key;
+ $('courseDoor').replaceChildren(node('doorInfo',make('small',resume?'上次精读':'范文精读　·　'+ps.size+' 篇'),sub('《'+ps.get(id).title+'》'),p(ESSAY_COURSE[id].question)),button(resume?'接着学 →':'开始精读 →',()=>workshop(id,resume?.step??0),'go'));
+};
+resumeCourse();window.addEventListener('studyexit',resumeCourse);
 $('more').onclick=()=>{const show=$('limits').hidden;$('limits').hidden=!show;$('more').textContent=show?'－ 收起限制':$('extra').value?'＋ 已有限制':'＋ 补充限制';$('more').setAttribute('aria-expanded',show);if(show)$('extra').focus()};
 $('ask').onreset=()=>{active=previous=null;setTimeout(()=>{$('more').textContent='＋ 补充限制';$('limits').hidden=true;$('more').setAttribute('aria-expanded','false');$('prompt').focus()})};
 $('ask').onsubmit=e=>{e.preventDefault();run($('prompt').value,$('extra').value)};
@@ -50,6 +60,8 @@ function run(input,extra='',back=null){
 function insight(g,q){
  const source=g.body+g.extra;
  const rules=[
+ [/凡人微光|普通人的力量|平凡的人也有光/,'一个普通人做了什么，让你停下脚步？试着写出那个微小的动作和你的变化。','把亲眼见到的细节和你猜测的经历分开。'],
+ [/托物言志/,'你看到它经历了什么？哪一个动作让你佩服？','让事物的特点照见自己的志向。题目若要求写一次亲身受挫，还要有自己的经历。'],
  [/义卖|筹款/,'准备卖什么？怎样招徕第一位顾客？哪一笔交易让你记到现在？','写出你亲自参与的那个环节。'],
  [/钱包|失物/,'你在哪里发现东西不见了？谁把它送还给你？你还记得对方的话吗？','把捡到东西和归还东西的过程写具体。'],
  [/穿针/,'谁先拿起针？后来是谁接过它？留心两个人手上的动作。','台灯亮着无法证明当时是晚上。时间要按你真实的记忆写。'],
@@ -100,6 +112,8 @@ function nearby(rows,g){
  return ranked.filter(x=>ranked[0].score<100||x.score>=100).slice(0,2)
 }
 
+const normalizedTitle=s=>String(s||'').normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'');
+const studyHeadings=new Map(Object.entries(ESSAY_COURSE).flatMap(([id,z])=>z.angles.slice(1).map((a,i)=>[normalizedTitle(a.title),{id,a,index:i+1}])));
 function display(){
  $('status').textContent='';
  const q=active,src=q.parent||q,g=src.student,sys=src.system,box=$('results');
@@ -127,6 +141,13 @@ function display(){
   summary.append(choose)
  }
  box.append(summary);
+ const exercise=!g.extra&&!q.parent&&g.mode==='match'&&studyHeadings.get(normalizedTitle(src.sourceText));
+ if(exercise){
+  const {id,a,index}=exercise,from=ps.get(id);
+  if(a.kind===2||results.all.some(x=>x.essayId===id&&x.lessonLink)){
+   box.append(node('topicGuide',make('strong',a.kind===2?'容易用错的素材':'精读里的换题练习'),p('《'+from.title+'》　'+a.focus),button('回到这一题，看看怎样取舍 →',()=>workshop(id,3,index))));
+  }
+ }
  if(g.mode==='craft'||g.mode==='inspire'){
   if(g.mode==='craft'){
    const ix=/照应|开头/.test(g.t)?6:/结尾/.test(g.t)?5:3;box.append(button('学一招　'+L.skills[ix][1]+' →',()=>{skillChoice=ix;view('skills')},'go'));
@@ -166,18 +187,18 @@ function reference(id,r){
 function card(v,r=null){
  const id=v.essay_id,skill=v.actual_methods[0];
  const c=make('section','','entry');
- const info=node('cardHead',button(v.title,()=>openRead(id),'title'),r?label(r.exact?'同名原文':r.level,r.grade==='A'?'green':''):L.samples[id]?label('精读练习','green'):null);
+ const info=node('cardHead',button(v.title,()=>openRead(id),'title'),r?label(r.exact?'同名原文':r.lessonLink?'精读改写题':r.level,r.grade==='A'?'green':''):L.samples[id]?label('示范篇','green'):null);
  c.append(info,p(v.event.scene));
  if(r){
   c.append(node('lesson',label(skill.method_name,'purple'),make('span',skill.analysis)));
   const tip=A.suggest(active,r)[0];
   if(tip)c.append(button('试用题目《'+tip.title+'》→',()=>{active=A.apply(active,tip);all=false;focusIntent='';display()},'suggest'));
-  c.append(node('entryActions',reference(id,r),button('读全文 ↗',()=>openRead(id,'full')),button('学写法',()=>openRead(id))));
+  c.append(node('entryActions',reference(id,r),button('读全文 ↗',()=>openRead(id,'full')),button('精读与练习',()=>workshop(id))));
  }else{
   c.append(marks(v));
   if(mode==='read'&&filtersState.transfer)c.append(hint('还可以写　'+v.migration_intents.map(t=>name(t.intent_id)).join('、')));
   if(mode==='read'&&filtersState.practice)c.append(hint('练一练　'+v.transfer_methods.map(t=>t.method_name).join('、')));
-  c.append(node('actions',button('读全文 ↗',()=>openRead(id,'full')),button('看拆解',()=>openRead(id)),button(stars.includes(id)?'已收藏':'收藏',e=>{star(id);e.currentTarget.textContent=stars.includes(id)?'已收藏':'收藏';if(mode==='notes')notebook()})))
+  c.append(node('actions',button('读全文 ↗',()=>openRead(id,'full')),button('精读与练习',()=>workshop(id),'studylink'),button('看拆解',()=>openRead(id)),button(stars.includes(id)?'已收藏':'收藏',e=>{star(id);e.currentTarget.textContent=stars.includes(id)?'已收藏':'收藏';if(mode==='notes')notebook()})))
  }return c
 }
 
@@ -189,7 +210,13 @@ function filters(){
  const box=$('filters');box.replaceChildren();
  const row=(t,arr,css)=>box.append(node('facet '+css,make('strong',t),node('choices',...arr)));
  function opt(k,v,n,fn){return toggle(n,()=>{F[k]=v;F.count=10;fn?.();filters()},F[k]===v)}
- row('写什么事',[opt('domain','','全部'),...T.materials.map(x=>opt('domain',x.id,x.name))],'blue');
+ row('写什么事',[opt('domain','','全部'),...T.materials.map(x=>opt('domain',x.id,x.name)),opt('domain','nature','自然观察')],'blue');
+ if(F.domain){
+  const g=shelves.find(t=>t.domain===F.domain.replace('material-',''));
+  const row=node('gRelated',make('span','还可以找'));
+  for(const t of g.topics)row.append(button(t.name,()=>{clearFilters();$('query').value=t.name;filters();focus($('counts'))}));
+  box.append(row)
+ }
  row('想表达什么',[opt('group','','全部',()=>F.direction=''),...T.groups.map(g=>opt('group',g.id,g.name,()=>F.direction='')),toggle('只看改写方向',()=>{F.transfer=!F.transfer;filters()},F.transfer)],'green');
  if(F.group){
   const g=T.groups.find(t=>t.id===F.group);
@@ -201,25 +228,27 @@ function filters(){
  list()
 }
 function list(){
- const val=$('query').value.trim(),scope=$('scope').value,term=A.canonical(val).replace(/细节描写/g,'细节刻画'),group=T.groups.find(t=>t.id===F.group);
+ const val=$('query').value.trim(),scope=$('scope').value,term=findKey(val).replace(/细节描写/g,'细节刻画'),group=T.groups.find(t=>t.id===F.group);
  const alternatives=unique([term,term.replace(/母亲/g,'妈妈').replace(/父亲/g,'爸爸').replace(/细节刻画/g,'细节描写'),term.replace(/外婆/g,'姥姥').replace(/外公/g,'姥爷')]);
  const score=new Map(alternatives.flatMap(x=>A.search.search(x,{scope}).results.map((v,i)=>[v.essay.id,i])));
- const ranks=new Map();
+ const ranks=new Map(),topic=lookup(val),terms=scope==='all'&&/\s/.test(val)?new Set(queryGuide(val).ids):null;
  const filtered=A.items.filter(v=>{
   const a=F.transfer?v.migration_intents:directions(v),m=F.practice?v.transfer_methods:v.actual_methods,b=books.get(v.essay_id);
   if(F.samples&&!L.samples[v.essay_id])return false;
-  if(F.domain&&!A.domains(v).includes(F.domain))return false;
+  if(F.domain&&(F.domain==='nature'?!natural.ids.includes(v.essay_id):!studentDomains(v).includes(F.domain)))return false;
   if(F.transfer&&!a.length||group&&!a.some(x=>F.direction?x.intent_id===F.direction:group.items.some(t=>t.id===x.intent_id)))return false;
   if(F.stage&&!m.some(x=>F.method?x.method_id===F.method:x.method_level===F.stage))return false;
   if(!val)return true;
-  const direct=scope!=='technique'&&A.canonical(v.title)===term,fields=[v.title,...v.event.terms,v.event.scene,...A.domains(v).map(name),...a.map(x=>name(x.intent_id)),v.narrative_focus].join(' ');
-  const exact=scope!=='technique'&&A.canonical(fields).includes(term);
-  const method=scope!=='content'&&m.some(x=>A.canonical(x.method_name+x.analysis+x.advice).includes(term));
+  if(topic&&((scope==='all')||(scope==='technique'&&isCraft(topic))||(scope==='content'&&!isCraft(topic)))){ranks.set(b.id,topic.ids.indexOf(b.id));return topic.ids.includes(b.id)}
+  if(terms)return terms.has(b.id);
+  const direct=scope!=='technique'&&A.canonical(v.title)===term,fields=[v.title,...v.event.terms,v.event.scene,...studentDomains(v).map(k=>k==='nature'?'自然观察':name(k)),...a.map(x=>name(x.intent_id)),v.narrative_focus,...wordsFor(b.id,scope)].join(' ');
+  const exact=scope!=='technique'&&findKey(fields).includes(term);
+  const method=scope!=='content'&&(wordsFor(b.id,'technique').some(x=>x===term)||m.some(x=>A.canonical(x.method_name+x.analysis+x.advice).includes(term)));
   const raw=scope!=='technique'&&A.canonical(b.body).includes(term);
   ranks.set(b.id,direct?-1000:exact?-200:method?-80:(score.get(b.id)??100));
   return direct||exact||method||raw||score.has(b.id)
  }).sort((a,b)=>(ranks.get(a.essay_id)||0)-(ranks.get(b.essay_id)||0));
- $('counts').replaceChildren(make('h2','找到 '+filtered.length+' 篇'),toggle('精读练习 · 10 篇',()=>{F.samples=!F.samples;list()},F.samples),hint((F.transfer?'改写方向':'原文主旨和其他想法')+' · '+(F.practice?'迁移练习':'原文写法')));
+ $('counts').replaceChildren(make('h2','找到 '+filtered.length+' 篇'),toggle('首批示范 · 10 篇',()=>{F.samples=!F.samples;list()},F.samples),hint((F.transfer?'改写方向':'原文主旨和其他想法')+' · '+(F.practice?'迁移练习':'原文写法')));
  $('library').replaceChildren(...filtered.slice(0,F.count).map(v=>{
   const entry=card(v);
   if(val&&scope!=='technique'){
@@ -236,10 +265,114 @@ $('query').oninput=()=>{F.count=10;list()};$('scope').onchange=list;
 $('reset').onclick=()=>{clearFilters();filters()};
 $('load').onclick=()=>{F.count+=10;list()};
 let domain=0,scene='',answers=[],skillChoice=3,practiceText={};
+// Search ordinary words and retain the source of the match so students can judge it at a glance.
+const shelves=A.shelves,topics=shelves.flatMap(g=>g.topics);
+const subjectById=new Map(A.items.map(p=>[p.essay_id,topics.filter(t=>t.ids.includes(p.essay_id))]));
+const topicParent=t=>shelves.find(g=>g===t||g.topics.includes(t));
+const isCraft=t=>topicParent(t)?.domain==='craft'||t.name==='托物言志';
+const wordsFor=(id,scope)=>subjectById.get(id).filter(t=>!t.duplicate).filter(t=>scope==='all'||isCraft(t)===(scope==='technique')).flatMap(t=>[t.name,...t.aliases]);
+const natural=shelves.find(g=>g.domain==='nature');
+const studentDomains=v=>v.essay_id==='FW-0119'?['nature']:A.domains(v);
+const findKey=q=>A.canonical(q).replace(/街头画家|街头画者/g,'街头画师').replace(/牵牛花的韧性/g,'牵牛花');
+const quick=['凡人微光','祖孙亲情','受挫后重新振作','读书感悟','托物言志'];
+const lookup=q=>A.guideFor(q)||(/^(传统文化|非遗)$/.test(q)?shelves.find(g=>g.domain==='culture'):/^(亲情|家人)$/.test(q)?shelves[0]:null);
+function queryGuide(val){
+ const q=val.trim(),tag=lookup(q);
+ if(tag)return {ids:tag.ids,tag};
+ const pieces=findKey(q).split(/[\s、，,＋+]+/).filter(Boolean);
+ const hits=[];
+ for(const p of A.items){
+  const id=p.essay_id,b=books.get(id),tags=wordsFor(id,'all');
+  const main=findKey([b.title,p.event.scene,...p.event.terms,...p.material.people,...tags,...directions(p).map(d=>name(d.intent_id))].join(' '));
+  const secondary=A.canonical(b.body+' '+b.techniques.map(x=>x.name).join(' '));
+  const ranks=pieces.map(t=>A.canonical(b.title)===t?0:main.includes(t)?1:secondary.includes(t)?2:10);
+  if(ranks.length&&ranks.every(n=>n<10))hits.push([id,Math.max(...ranks)])
+ }
+ return {ids:hits.sort((a,b)=>a[1]-b[1]).map(r=>r[0])}
+}
+let shelfChoice=shelves[2],topicChoice=shelfChoice.topics[0],findText='';
+function guidePage(wrap){
+ const mast=node('gMast',h('你想写什么？'));
+ const form=make('form','','gSearch'),input=make('input'),submit=make('button','查找','go');
+ input.type='search';input.placeholder='搜街头画家、奶奶 剪纸、牵牛花';input.value=findText;input.setAttribute('aria-label','找人物、经历或写法');
+ form.append(input,submit);mast.append(form);
+ const hot=node('gHot',make('span','常用'));
+ const panes=node('gPanes'),index=node('gIndex'),detail=node('gDetail');
+ const headline=node('gHeadline'),nav=node('gTabs'),list=node('gList');
+ const top=make('div','','gTop');top.append(headline,nav);detail.append(top,list);panes.append(index,detail);
+ list.setAttribute('aria-live','polite');list.setAttribute('aria-atomic','false');
+ const jumpToDetails=()=>{if(matchMedia('(max-width:720px)').matches)focus(detail)};
+ function choose(t,move=true){
+  shelfChoice=topicParent(t);topicChoice=t;input.value=findText='';render();
+  if(move)jumpToDetails()
+ }
+ function tab(t,container){
+  const b=toggle(t.name,()=>{choose(t,false);const n=[...container.querySelectorAll('button')].find(z=>z.dataset.topic===t.name);n?.focus({preventScroll:true});if(container===hot)jumpToDetails()},false);
+  b.dataset.topic=t.name;container.append(b)
+ }
+ for(const q of quick)tab(lookup(q),hot);
+ const recallBtn=button('记一件自己的事 ↓',()=>focus($('ownStory')),'gWrite');hot.append(recallBtn);
+ for(const [i,g] of shelves.entries()){
+  const b=button('',()=>choose(g.topics[0]),'gShelf');
+  const examples=make('span','','gExamples');
+  g.preview.split('、').forEach((s,j,a)=>examples.append(make('span',s+(j<a.length-1?'、':''))));
+  b.append(make('i',String(i+1).padStart(2,'0')),node('gCaption',make('strong',g.title),examples),make('b','›'));
+  b.dataset.group=g.domain;b.setAttribute('aria-controls','guidePreview');index.append(b)
+ }
+ detail.id='guidePreview';
+ function render(){
+  const q=findText.trim(),hit=q?queryGuide(q):{tag:topicChoice,ids:topicChoice.ids};
+  const current=hit.tag,group=topicParent(current),{ids:matches}=hit;
+  Array.from(index.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(shelves[i]===group)));
+  hot.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===current?.name)));
+  panes.classList.toggle('isSearching',!!q);
+  headline.replaceChildren(make('h2',group?.name||'查找结果'));
+  if(q)headline.append(button('清空搜索',()=>{input.value=findText='';render();input.focus();input.scrollIntoView({block:'center'})}));
+  else headline.append(button('返回目录 ↑',()=>focus(index),'gBack'));
+  nav.replaceChildren();
+  if(group)for(const t of [...group.topics,group]){
+   tab(t,nav);if(t===group)nav.lastChild.textContent='本栏合看 · '+t.ids.length+' 篇';nav.lastChild.setAttribute('aria-pressed',String(t===current))
+  }
+  const subject=(current?.topics?current.title:current?.name)||'“'+q+'”';
+  const excerpt=current?.preview;
+  list.replaceChildren(node('gResultHead',make('h3',subject),make('span',matches.length+' 篇')));
+  if(excerpt)list.append(make('p',excerpt,'gPreview'));
+  if(!matches.length){
+   list.append(p('暂时没找到这样的经历。试试只搜一个人或一件事，也可以写下自己的故事。'),button('从自己的经历开始 ↓',()=>focus($('ownStory'))));
+   return
+  }
+  let shown=0;
+  function more(){
+   list.querySelector('.gMore')?.remove();
+   const next=matches.slice(shown,shown+5);shown+=next.length;
+   for(const id of next){
+    const v=ps.get(id),item=node('gItem'),open=button(v.title,()=>openRead(id),'gTitle');
+    const text=node('gTitleRow',open,button('精读 ↗',()=>workshop(id),'gStudy'));
+    const why=v.event.scene;
+    item.append(text,p(why));
+    if(q&&!current){
+     const needle=A.canonical(q).split(/[\s、，,＋+]+/).find(t=>t&&!A.canonical(why+v.title).includes(t)&&t.length>=2);
+     const line=needle&&books.get(id).paragraphs.find(z=>A.canonical(z.text).includes(needle));
+     if(line)item.append(button('回看第 '+line.id.slice(1)+' 段的“'+needle+'” →',()=>openRead(id,line.id),'gHit'));
+    }
+    list.append(item)
+   }
+   if(shown<matches.length)list.append(button('再看 '+Math.min(5,matches.length-shown)+' 篇 ↓',more,'gMore'))
+  }
+  more()
+ }
+ input.oninput=()=>{findText=input.value;render()};
+ form.onsubmit=e=>{e.preventDefault();findText=input.value;render();focus(detail)};
+ wrap.append(mast,hot,panes);
+ render()
+}
 function inspire(){
- const box=$('find');box.replaceChildren(h('从一件小事开始'),p('先回想你真的经历过什么。选一个熟悉的地方，再挑一件事。'));
+ const box=$('find');box.replaceChildren();guidePage(box);
+ const own=node('gOwn',make('h2','记一件自己的事'),button('回到素材目录 ↑',()=>focus($('find'))));
+ own.id='ownStory';box.append(own,hint('选一个场景，试着回答三个问题。'));
+
  const domains=node('choices blue');
- L.plans.forEach((row,i)=>domains.append(toggle(row[0],()=>{domain=i;scene='';inspire()},domain===i)));
+ L.plans.forEach((row,i)=>domains.append(toggle(row[0],()=>{domain=i;scene='';inspire();focus($('ownStory'))},domain===i)));
  const plan=L.plans[domain],topics=plan[1].split(','),choices=node('choices green');
  for(const t of topics)choices.append(toggle(t,()=>{scene=t;inspire();focus($('recall'))},t===scene));
  box.append(domains,heading('你想起了哪一件事？'),choices);
@@ -333,7 +466,7 @@ function expandStory(v){
  const id=v.essay_id,d=fold('文章怎样一步步展开？');
  const m=v.material;
  d.append(hint([m.people.join('、'),m.objects.join('、'),m.time,m.scope].filter(Boolean).join('　·　')));
- for(const stage of profiles.get(id).stages){
+ for(const stage of (v.teaching?.steps.map(z=>({stage:z.label,summary:z.text,paragraphs:z.ids}))||profiles.get(id).stages)){
   d.append(node('step',sub(stage.stage),p(stage.summary),node('actions',...stage.paragraphs.map(k=>button('第 '+k.slice(1)+' 段 ↗',()=>jump(k))))));
  }
  return d
@@ -342,7 +475,8 @@ function openRead(id,spot){
  const v=ps.get(id);if(!v)return;
  const b=books.get(id),s=L.samples[id];reading=id;origin=null;
  const headingText=h(b.title);headingText.id='readingTitle';
- article.replaceChildren(headingText,marks(v),p(v.event.scene));
+ article.replaceChildren(headingText,marks(v),p(v.event.scene),node('actions',button('进入全文精读 →',()=>workshop(id),'go'),button('一文多用',()=>workshop(id,3)),button('分层练习',()=>workshop(id,4))));
+ if(v.teaching)article.append(node('brief',sub(v.teaching.label),p(v.teaching.tips)));
  if(s){
   const selected=b.paragraphs.find(z=>z.id==='P'+s[0]);
   const sample=node('brief sample',make('strong','精读一段'),make('h2',s[1]),cite(id,{paragraphId:selected.id,quote:selected.text}),p(s[2]),sub('换成你来写'),p(s[3]),hint('写完读一读　'+s[4]),button('写下我的片段 →',()=>editNote({title:'读《'+v.title+'》后的小练习',task:s[3],check:s[4]}),'go'));
@@ -353,12 +487,12 @@ function openRead(id,spot){
  for(const a of directions(v)){
   const isMain=v.primary_intent===a,ix=A.ideas.findIndex(i=>i.id===a.intent_id);
   const d=fold((isMain?(v.tentative?'一种读法　':'主要想法　'):'也能读出　')+name(a.intent_id),isMain);
-  d.append(hint(L.directions[ix]),p(a.reason),...a.evidence.map(x=>cite(id,x)));article.append(d)
+  d.append(hint(L.directions[ix]),p(a.reason||ESSAY_COURSE[id].reading),...a.evidence.map(x=>cite(id,x)));article.append(d)
  }
  article.append(heading('作者是怎样写的？'));
  for(const [idx,m] of v.actual_methods.entries()){
   const d=fold(m.method_name+'　·　'+m.method_level,idx===0);
-  d.append(p(m.analysis),...m.evidence.map(x=>cite(id,x)),p(m.teaching_value),hint('注意　'+m.boundary));article.append(d)
+  d.append(p(m.analysis||ESSAY_COURSE[id].reading),...m.evidence.map(x=>cite(id,x)),p(m.teaching_value),hint('注意　'+m.boundary));article.append(d)
  }
  article.append(heading('可以借到自己的作文里吗？'),hint('以下是练习建议。写你的亲身经历时，人物、动作、结果都要符合事实。'));
  for(const a of v.migration_intents){
@@ -386,12 +520,14 @@ $('analysis').onclick=()=>{
  reader.scrollTop=loc?.scroll||0;
  if(loc?.trigger&&article.contains(loc.trigger))loc.trigger.focus({preventScroll:true});else $('close').focus({preventScroll:true})
 };
-const help=node('brief',sub('怎样使用这个学习中心？'),p('先把完整题目和要求放进审题框。检查审题笔记里的人物、时间、事件，再点开“看依据和写法”。如果程序漏读了要求，请以老师的原题为准。'),p('读到喜欢的句子，点引文回到所在的段落。读懂写法，再换成自己的经历写几句。“精读一段”收录了十篇练习。'),p('点击保存后，片段和收藏会留在当前浏览器。更换设备、移动网页或清理浏览数据前，请在“我的素材库”导出文本备份。'));
+const help=node('brief',sub('怎样使用这个学习中心？'),p('先把完整题目和要求放进审题框。检查审题笔记里的人物、时间、事件，再点开“看依据和写法”。如果程序漏读了要求，请以老师的原题为准。'),p('在“找素材”里可以直接搜“凡人微光”，也可以把“奶奶 剪纸”一起输入。点篇名看拆解，点“精读”读全文。'),p('读到喜欢的句子，点引文回到所在的段落。读懂写法，再换成自己的经历写几句。每篇都能切换五种阅读模式，并有三项练习。草稿在本机暂存，点“存入我的素材库”后可导出文本。'),p('点击保存后，片段和收藏会留在当前浏览器。更换设备、移动网页或清理浏览数据前，请在“我的素材库”导出文本备份。'));
 help.hidden=true;$('how').closest('footer').after(help);$('how').onclick=()=>{help.hidden=!help.hidden;if(!help.hidden)focus(help)};
 window.ESSAY_APP={open:openRead,close:()=>reader.close(),search:q=>{clearFilters();$('query').value=q||'';view('read')}};
 window.ESSAY_SMART_APP={search:run,getStatus:()=>({essayCount:ps.size,mode}),getResults:()=>results};
 view('home',false);
 const params=new URLSearchParams(location.search);
+if(params.has('find')){findText=params.get('find').slice(0,160);view('find',false)}
 if(params.get('q'))run(params.get('q').slice(0,6000));
-if(ps.has(params.get('id')))openRead(params.get('id'));
+if(ps.has(params.get('study')))workshop(params.get('study'),Math.min(4,Math.max(0,parseInt(params.get('step'),10)||0)));
+else if(ps.has(params.get('id')))openRead(params.get('id'));
 })();

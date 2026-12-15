@@ -1,8 +1,10 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "engine": "1.2",
-  "date": "2026-12-14",
-  "essays": 65,
-  "paragraphs": 547,
+  "date": "2026-12-15",
+  "essays": 61,
+  "paragraphs": 517,
+  "exercises": 183,
+  "topicNames": 35,
   "manifest": "manifest.json"
 }

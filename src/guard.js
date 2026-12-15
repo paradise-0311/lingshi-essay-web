@@ -12,11 +12,18 @@ const canonical=s=>s.normalize('NFKC').replace(/\s/g,'').replace(/妈妈|妈咪|
 const words=s=>s.split(' ');
 const unique=a=>Array.from(new Set(a.filter(Boolean)));
 const domains=p=>[p.material.primary,...p.material.related];
+// Topic names connect several scenes. They never supply a missing event in the prompt.
+const shelves=W.ESSAY_GUIDE||[],topicMap=new Map();
+for(const group of shelves){
+ for(const word of [group.title,group.name])topicMap.set(canonical(word),group);
+ for(const tag of group.topics)if(!tag.duplicate)for(const word of [tag.name,...tag.aliases])topicMap.set(canonical(word),tag)
+}
+const guideFor=t=>topicMap.get(canonical(compact(t)).replace(/^(?:我想写一篇关于|我想写|我想找|想找|想写|写一篇关于|关于)/,'').replace(/(?:的作文|的素材|的范文)$/,''));
 const personGroup=words('母亲 父亲 奶奶 爷爷 外公 外婆 大伯 妹妹 弟弟 姐姐 哥哥 叔叔 阿姨 老师 班主任 教练 同桌 同学 朋友 邻居 陌生人 志愿者 医生 清洁工 交警 老人 司机 小孩 父母 亲人 长辈 亲情 家人 家庭');
 const familyTerms=/亲人|亲情|长辈|家庭|家人|父母|母亲|父亲|爷爷|奶奶|外婆|外公|大伯|妹妹|哥哥|姐姐|弟弟/;
 const role=(p,w)=>{
  const family=domains(p).includes('material-family'), people=canonical(p.material.people.join(' '));
- if(/^(亲人|家人|家庭|亲情|长辈)$/.test(w))return family;
+ if(/^(亲人|家人|家庭|亲情|长辈)$/.test(w))return family&&(w!=='亲情'||familyTerms.test(people)||p.secondary_intents.some(i=>i.intent_id==='intent-connection-2'));
  if(w==='父母')return /父母|母亲|父亲/.test(people);
  if(/^(母亲|父亲|外婆|外公|爷爷|奶奶|大伯|哥哥|姐姐|弟弟|妹妹)$/.test(w))return p.event.terms.includes(w)||canonical(p.event.scene).includes(w);
  if(w==='陌生人')return has(p,'陌生');
@@ -30,6 +37,21 @@ const keys=unique(items.flatMap(p=>p.event.terms).concat(skillWords,words('骑�
 const generic=/成长|失败|感受|努力|自信|自强|一束光|坚持|改变|自我|体会|亲情|慢慢|那一刻|点亮|普通|时光|自己的|关爱|影响|最美|陪伴|相伴|美好|遇见|遇到|温暖|暖心|幸福|智慧|过程|结果|值得|青春|力量|心灵|惦念|突破|感激|感动|回忆|难忘|记忆|生活|不平凡|挫折|选择|勇敢|勇气|沉潜|闪光|深情|热爱|收获|体验|明白|理想|欣赏|珍惜|感恩|责任|担当|坚守|珍藏|发现|经历|学会|品味|我与|我和|那次|那一次|我终于|第一[次回]|这一次|那个|这样|小时候|家乡|故乡|滋味|带来|教会|话题|一件事|的故事|那些年|放学后|风雨|路上|一个人|真正|梦想|尝试|反思|背影|日子|不一样|遇见|留在|深处|解开|读懂|同伴|喜欢|总是|给了|要求|一篇|写出|写一|必须|限定|只能|只写|写作|自己|亲身|发生在|亲自|活动|具体|学校|初中|阶段|真实|抒发|描写|记叙文|记叙|故事|一段|一场|一次|一个|一位|一件|一个|一名|那年|那天|一起|终于|帮忙|之后|的事|有关|写下|面对|理解|支持|那场|时刻|时候|校园|平凡|印象|学问|四季|岁月|长大|我想|情感|比起|行为|场景|过程中|身边|结果|为题|来自|究竟|仍然|经过|得到|才能|关于|下的|只许|到了|最初|让我|写清|写人|学期|经历|真正|学年|今年|真情|生活中|参加|展示|说明|中心|素材|亲历|事件/g;
 const titleNoise=/[这那我的和与个年去时了一有到在给也让中来只起小完到你之不很他她真里里初后吧写得后再曾能过就仍着最向使更好还而要感会成及让由啊呢]+/g;
 const special=[
+ [/(?:毫无准备|没有准备|没准备|临时|即兴|没有排练).{0,5}(?:发言|演讲|演出|表演|上台)|(?:演讲|表演).{0,5}即兴/,'现场即兴发挥',/即兴|临时上台/],
+ [/(?:一次练习|练了?一次|一周|七天|一天|几天|一个星期|三天|一个晚上|两天).{0,6}(?:学会|掌握|练会|学好)/,'在指定的短时间内学会',/一天学会|一周学会|一次练会/],
+ [/(?:跳过|跃过|越过|跨过|翻过|跳过了).{0,6}横杆|过杆成功|成功过杆/,'实际跳过横杆',/成功过杆|成功跳过横杆/],
+ [/金奖|银奖|金牌|银牌|比赛.{0,3}(?:拿奖|获奖|领奖)|大赛.{0,3}(?:夺得|得奖)/,'明确的获奖结果',/金奖|银奖|金牌|银牌|拿奖|夺奖/],
+ [/决赛|总决赛/,'参加决赛',/决赛/],
+ [/(?:再一次|下次|下一次|第二次|后来).{0,3}考级.{0,5}(?:如愿|成功|过关|通过|考过)/,'再次考级并达成目标',/再次考级成功|第二次考级通过/],
+ [/第[一1]次.{0,3}(?:登台|上台|演出).{0,5}(?:成功|获奖|夺冠)/,'首次登台就成功',/初次登台成功|第一次登台成功/],
+ [/(?:画展|展览).{0,4}(?:落选|失败|失利)/,'确实参加展览并落选',/画展落选|展览失利/],
+ [/(?:亲自|独自|亲手|我).{0,4}(?:烧制|烧成|烧出).{0,5}(?:陶|瓷)/,'本人完成烧制',/我亲自烧制|我烧成/],
+ [/(?:学|学做|制作|动手|亲手|自己做|画了|学画).{0,4}糖画/,'本人学做糖画',/我学做糖画|我制作糖画/],
+ [/(?:自己|独自|一个人|亲手|我).{0,3}包.{0,8}粽(?:子|香|叶)?/,'本人亲手包粽子',/我包粽|亲手包粽/],
+ [/(?:开了?|经营|开办).{0,7}(?:店铺|饼店|商店|餐馆|作坊)|我.{0,5}开店/,'自己开店经营',/自己开店|我开店/],
+ [/(?:我|亲自|亲眼).{0,8}(?:采菊|见过阿长|见到阿长|认识了阿长|遇到阿长|到南山)/,'本人的实地见闻',/我亲自采菊|我亲眼见到阿长/],
+ [/(?:培育|亲手种|栽培|栽种|我种|自己养).{0,5}(?:花|盆栽|植物)/,'本人栽培的过程',/我种下|我亲手栽|我培育/],
+ [/生长实验|发芽实验|发芽日期|观察实验|植物实验|实验记录|种子实验/,'实际做实验并记录',/实验记录|我做实验|记录发芽/],
  [/捡到|拾金|钱包|失物|归还财物/,'捡到或归还失物',/捡到|拾金|归还财物|钱包|失物招领/],
  [/义卖|募捐|筹款|捐款|义演/,'参加义卖或公益筹款',/义卖|义演|募捐|筹款|捐款/],
  [/和好(?!朋友|友|伙伴|的朋友)|重归于好|化解.{0,4}(?:矛盾|误会)|吵架|争吵|和解|闹别扭|重修旧好|冰释前嫌|道歉|矛盾.{0,4}化解/,'冲突与和解',/和好|道歉|和解|重归于好/],
@@ -83,6 +105,16 @@ function inspect(q,raw,extra){
  const fact=(p)=>p.event.scene+p.narrative_focus+p.event.terms.join(' ');
  const term=(p,k)=>p.event.terms.includes(k)||canonical(p.narrative_focus+p.event.scene).includes(k);
  const open=/任选|例如|可以是|比如|或者|也可以写/.test(pos);
+ const guide=guideFor(t);
+ const guided=guide&&/^(凡人微光|托物言志|读书感悟|祖孙亲情|生命的韧性|受挫后重新振作|花草给我的启发|手艺怎样传下去|发现传统之美|梦想与坚持|陌生人的善意|自然观察)$/.test(guide.name)||guide?.domain==='nature';
+ if(guided&&!material&&!exact)need(guide.name,p=>guide.ids.includes(p.essay_id),'情节',true);
+ if(!open)for(const k of ['陶师傅','甘草','药典','药柜','禾稻','二胡'])if(pos.includes(k))need('原文写到'+k,p=>essays.get(p.essay_id).body.includes(k),'情节');
+ if(!open&&/凡人微光|平凡人的微光/.test(pos)&&!guided)need('身边普通人的具体言行',p=>guideFor('凡人微光').ids.includes(p.essay_id),'情节',true);
+ if(!open&&/托物言志/.test(pos)&&!guided)need('借物表达自己的志向',p=>guideFor('托物言志').ids.includes(p.essay_id),'写法',true);
+ const personalSetback=/(?:战胜|克服|走出).{0,4}(?:挫折|困难|困境|逆境|失败|低谷)|(?:我的|自己的|我所|我曾|亲身|亲历|一次|那次|这次|那回|一回|一场|那场|这场).{0,8}(?:受挫|挫折|失败|困境|低谷)|(?:挫折|困难|失败).{0,5}(?:让我|教会我|使我|以后我|后我)|我在.{0,4}(?:挫折|失败|困境)|(?:我|亲身|自己|一次|一回).{0,12}(?:战胜|克服|走出|面对|经历|遇到|经受|遭遇|跨过).{0,6}(?:挫折|困难|困境|失败|逆境|难关|低谷|挑战)|(?:我|亲身|自己).{0,8}(?:受挫|失败后|受挫后|挫折中|战胜困难)|(?:挫折|困难|失败).{0,6}(?:亲身经历|我怎样|我如何)/.test(pos);
+ if(!open&&personalSetback){
+  need('写出自己受挫和应对的经历',p=>p.responseToSetback===true&&(!/战胜|克服|解决|成功跨过/.test(pos)||p.tookAction),'情节',true)
+ }
  const skipFamily=/母亲或父亲|父亲或母亲/.test(pos);
  for(const n of negs){
   // Anonymising a place or person's name does not exclude the underlying experience.
@@ -118,6 +150,8 @@ function inspect(q,raw,extra){
  }
  for(const [trigger,label,ev] of special){
   if(!trigger.test(pos)||label==='获胜的结果'&&noDirect.test(pos))continue;
+  if(label==='实际跳过横杆'&&/(没有|没能|未能|没|不曾|未|没能成功)(?:跳过|跃过|越过|跨过|过杆)/.test(pos))continue;
+  if(label==='明确的获奖结果'&&/(?:没有|没能|未|没有拿到|不要求|不必|没|不强求).{0,5}(?:获奖|金奖|金牌|银奖|拿奖|领奖)/.test(pos))continue;
   need(label,p=>ev.test(fact(p)), '事件');
  }
  if(/陌生人/.test(pos)&&/我(?:向|给|帮|为|主动|扶|搀|照顾|帮助|救)|帮(?:助)?了.{0,5}陌生人/.test(pos))need('出手帮助陌生人的是我',p=>/我为.*撑伞|我向.*赠|我给.*送/.test(p.event.scene),'行动人');
@@ -154,7 +188,7 @@ function inspect(q,raw,extra){
  })[widening],'事件',true);
  const mode=/有什么.{0,8}写|没什么.{0,8}经历|不知道写|没.{0,2}素材|可以写什么|能写什么/.test(t)?'inspire':/怎么写|怎样写|写得好|如何写|写法|不俗套|互相照应|首尾照应|动作描写|写出细节/.test(t)?'craft':'match';
  if(mode!=='match')need('先学习写法或整理自己的经历',()=>false,'学习');
- return {exact,material,t,body,extra,req,pos,negs,coreMatter,widening,matched,clauses,need,fact,term,mode,genre,short,exemplar,open};
+ return {guide:guided&&!material&&!exact?guide:null,exact,material,t,body,extra,req,pos,negs,coreMatter,widening,matched,clauses,need,fact,term,mode,genre,short,exemplar,open};
 }
 
 
@@ -167,12 +201,13 @@ function protect(g,q){
  const shortTitle=!g.material&&q.promptType!=='choice'&&g.t.length<=48&&(!q.titleStructure.incomplete||/_/.test(g.t));
  const t=g.t.replace(/不要写|禁止写/,'');
  const topic=shortTitle&&specific.test(g.t)&&!g.exemplar&&!g.open&&!g.negs.length;
- if(topic&&!q.titleStructure.incomplete&&!g.widening)hints.push(t);
+ if(!g.guide&&topic&&!q.titleStructure.incomplete&&!g.widening)hints.push(t);
  const recognized=unique([...matched,...personGroup,...broad,...keys.filter(k=>pos.includes(k)),...words('温暖 给我力量 对你说 启明星 改变了 变得 眼中 身影 闪光 成长 自己的光 阳光 你是 尝试 芬芳 味道 礼物 牵挂 美丽 花季 身边 我们 一直 初一 初二 初三 七年级 八年级 九年级 春风 风景 时光 细微处 启示 感受 勇敢 回忆 珍惜 父母 读书 成功 总有 分享 想念 滋味 陪着 支持 感谢 点亮 奋斗 压力 青春 经历的事 想对你说 我想对你说 失败 难关 事情 帮助 改正 做事 勇敢 勇气 信任 事情 机会 友谊 友情 和好 吵架 陌生人 普通人 反哺 懂得 认识 新收获 满是 收获 向上 长大 触动 成长中 温暖的 最好 成长中的 记忆 时间 那座山 这样的 原来 在一起 勇敢了 勇敢地 鼓励 试一试 向前 感恩 感悟 生活的美 最好 生活中的 变成 长辈 爱的 表扬 温柔 你真好 回馈 报名 苦难 反思 练琴 来说 人物 班级 高兴 照顾 明白 阅读经历 行动 过程 体验 真情实感 自己的感受 诗歌除外 心情 细节描写 细节刻画 具体 第一人称 结尾 开头 真实经历 题目 练习 静下心 静下心来 相遇 关怀 感情 每天 演讲 责任心 作文 我可以 自信 心声 发言 我的努力 独自 前进 教导 才能 做好 理解关怀 让座 晚上 夜里 夜晚')]).sort((a,b)=>b.length-a.length);
  g.unknown=[];
  for(let h of unique(hints)){
   if(/不强求|比如|例如|任选|可以写|不要求/.test(h))continue;
   let left=canonical(h).replace(/(?:不少于|不低于)?\d+字(?:以上|左右)?|___+|题目自拟|自拟题目|请以|只能写|必须写|务必写|写自己|只写|亲身经历|就这样|那一次|这一次|叙述者|说明原因|我真|没获胜|没有获胜|不要求|不强求|或者|一次|一件|写出|我想写|想写|想要写|亲身参加|支撑|发生在|以我为|真实的|同一次|我是|我也有|我终于|终于|最好的|我想对你说|触动心灵|我学会了|我也可以/g,' ');
+  left=left.replace(/托物言志|凡人微光|我亲自|亲自|怎样|如何|克服了?|战胜了?|如何面对|怎样面对|如何克服|怎样克服|亲历/g,' ');
   for(const k of recognized)if(k.length>=2)left=left.replaceAll(k,' ');
   left=left.replace(generic,' ').replace(/[^\u4e00-\u9fff]+/g,' ').replace(titleNoise,' ');
   const rest=left.split(/\s+/).filter(v=>v.length>=2&&!/时候|次第|校内|自拟|怎么|要有|成长|至少|发生|关于|有过|三年|付出|记事|相处|前行|有关|变化|鼓励|命题|有人|身边|写法|详细|实际|影响|什么|样子|感想|描写|方法|写清|心理|成长|限制|完整|印象|调整|表现|新意|战胜|感情|才明白|真情|感到|如何|触动|学到|看见|明白|某种|收获|点亮|朋友|主动|真的|信心|感动/.test(v));
@@ -212,7 +247,7 @@ function formatList(all,q,opt,old={}){
 }
 function rank(q,opt={}){
  if(q.chosen){
-  const prev=rank(q.parent,{...opt,maxResults:65});
+  const prev=rank(q.parent,{...opt,maxResults:items.length});
   const fact=q.chosen.sourceId;
   // A completion is a refinement of the original. Keep every original condition, including constraints from a choice.
   return formatList(prev.allScores.map(r=>{
@@ -229,9 +264,13 @@ function rank(q,opt={}){
  const key=[opt.direction||'',opt.intent||'',opt.maxResults||5].join('|');
  if(table.has(key))return table.get(key);
  const base=legacy.rank(q,opt),g=q.student,plain=g.exact;
+ // A lesson heading can retrieve its own source as an adaptation only for a bare title.
+ // Full prompts, constraints, generated completions and optional directions still use the regular checks.
+ const lessonTitle=!plain&&!g.extra&&!g.req&&!g.material&&!q.chosen&&!opt.direction&&!opt.intent&&compact(q.sourceText)===compact(q.title)?compact(q.title):'';
  const scored=base.allScores.map(r=>{
   const id=r.essayId,p=entries.get(id),anchor=p.event;
   const same=plain?.essay_id===id;
+  const angle=lessonTitle&&W.ESSAY_COURSE?.[id]?.angles.find(a=>a.kind===1&&compact(a.title)===lessonTitle);
   const wrong=g.clauses.filter(t=>!t.test(p)),ok=g.clauses.filter(t=>t.test(p));
   const blocked=wrong.length>0;
   const hits=ok.filter(t=>t.signal);
@@ -247,23 +286,27 @@ function rank(q,opt={}){
   else if(blocked){
    grade=context||r.grade!=='D'&&r.evidence.length?'C':'D';
    if(g.mode!=='match'&&g.mode!=='craft')grade='D'
-  }else if(g.exemplar||g.widening)grade='B';
+  }else if(g.guide||g.exemplar||g.widening)grade='B';
   else if(strong&&grade!=='A')grade='B';
   else if(grade==='A'&&!r.topic&&!named)grade='B';
   if(!same&&!g.material&&grade==='A'&&(g.unknown?.length||g.exemplar||g.extra||!named&&!r.topic))grade='B';
   if(!same&&grade==='A'&&(!p.primary_intent||p.tentative))grade='B';
   if(!same&&grade==='B'&&g.t.includes('我想写')&&!context)grade='C';
-  const direct=proof(p),ef=[direct,...r.evidence].filter((v,i,a)=>a.findIndex(w=>w.paragraphId===v.paragraphId)===i);
+  const linked=angle&&!denied&&intentOK&&dirOK&&wrong.every(t=>t.kind==='情节');
+  if(linked)grade='B';
+  const direct=proof(p,linked?angle.pid:p.event.ref),ef=[direct,...r.evidence].filter((v,i,a)=>a.findIndex(w=>w.paragraphId===v.paragraphId)===i);
   let focus=r.topic||ideas.find(z=>z.id===p.primary_intent?.intent_id)?.name||'这件事给你的启发';
   let adjust=grade==='B'?((r.adjust&&!/题名相同|人物含|核对题目|“校园事件”|围绕“.*?”收束|有明确的|原文主立意|缺少依据|素材|核对|“一次/.test(r.adjust))?r.adjust:'抓住“'+p.narrative_focus+'”里的转折，写清前后想法的变化，落到“'+focus+'”。'):'';
   if(g.exemplar&&grade==='B')adjust='先写遇到的一个难点，再放慢动作写怎样练习，最后让读者看出你熟练在哪里。';
+  if(g.guide&&grade==='B')adjust=p.teaching?.tips||'围绕“'+g.guide.name+'”，选出这件事中最能表现主题的一处动作，换成自己的经历。';
+  if(linked)adjust=angle.focus;
   const lesson=p.actual_methods[0];
-  const score=r.score+(same?2000:0)+hits.length*6+(named?35:0)+(g.exemplar&&p.event.terms.some(v=>skillWords.includes(v))?20:0);
-  return gradeLabel({...r,score,adjust,evidence:ef.slice(0,3),reason:unique([...wrong.map(v=>'缺少依据或不符合要求：'+v.label),...(grade==='C'?r.reason:[])]),basis:ok.map(x=>x.label),boundary:lesson.boundary||'保留原来的事实和结果，只借写法。',actual:anchor.scene,scene:anchor.ref,exact:same},grade)
+  const score=(g.guide&&g.guide.ids.includes(id)?500-g.guide.ids.indexOf(id)*45:0)+r.score+(same?2000:linked?1000:0)+hits.length*6+(named?35:0)+(g.exemplar&&p.event.terms.some(v=>skillWords.includes(v))?20:0);
+  return gradeLabel({...r,score,adjust,lessonLink:!!linked,evidence:ef.slice(0,3),reason:unique([...(linked?[]:wrong).map(v=>'缺少依据或不符合要求：'+v.label),...(grade==='C'?r.reason:[])]),basis:ok.map(x=>x.label),boundary:lesson.boundary||'保留原来的事实和结果，只借写法。',actual:anchor.scene,scene:anchor.ref,exact:same},grade)
  }).sort(sortGrade);
  const result=formatList(scored,q,opt,base);table.set(key,result);return result
 }
-function sortGrade(a,b){return Number(!!b.exact)-Number(!!a.exact)||a.grade.localeCompare(b.grade)||b.score-a.score||a.essayId.localeCompare(b.essayId)}
+function sortGrade(a,b){return Number(!!b.exact)-Number(!!a.exact)||Number(!!b.lessonLink)-Number(!!a.lessonLink)||a.grade.localeCompare(b.grade)||b.score-a.score||a.essayId.localeCompare(b.essayId)}
 const verbs=['为热爱付出','坚持','重新站起来','调整方法','欣赏自己','迈出第一步','看重过程','换位思考','关心他人','信任','仔细观察','从生活中找答案','珍惜','承担责任','坚守原则','传承手艺'];
 function suggest(q,r){
  if(!r||q.chosen||q.promptType==='choice'||!q.titleStructure.incomplete||!['A','B'].includes(r.grade))return [];
@@ -301,6 +344,6 @@ function apply(q,tip){
  const next=titlesUsed.get(tip);
  if(!next||next.parent!==q)throw Error('请使用当前题目给出的建议');return next
 }
-W.STUDY={parse,rank,apply,suggest,items,entries,essays,domains,dictionary,ideas,proof,canonical,search:W.ESSAY_SEARCH.create(corpus),version:'1.2'};
+W.STUDY={guideFor,shelves,parse,rank,apply,suggest,items,entries,essays,domains,dictionary,ideas,proof,canonical,search:W.ESSAY_SEARCH.create(corpus),version:'1.2'};
 })(window);
 

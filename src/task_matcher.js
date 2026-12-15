@@ -367,7 +367,7 @@
       return {essay,profile,tasks,paragraphs,blocks,body:(essay.paragraphs||[]).map(p=>p.text).join('\n')};
     });
     const byId=new Map(rows.map(r=>[r.essay.id,r]));
-    const legacyEngine=legacyAPI?.create&&corpus.essays.length===65&&profiles.essays.length===65?legacyAPI.create(corpus,profiles):null;
+    const legacyEngine=legacyAPI?.create&&corpus.essays.length===profiles.essays.length?legacyAPI.create(corpus,profiles):null;
     let legacyKey='',legacyRows=new Map();
     let retrievalKey='',retrievalRows=new Map();
     function retrieve(q){
@@ -408,7 +408,7 @@
       legacyKey=clean;legacyRows=new Map();
       if(legacyEngine){
         const legacyQuery=legacyEngine.parse(clean);
-        for(const r of legacyEngine.rank(legacyQuery,{maxResults:65}).all||[])legacyRows.set(r.essayId,r);
+        for(const r of legacyEngine.rank(legacyQuery,{maxResults:rows.length}).all||[])legacyRows.set(r.essayId,r);
       }
       return legacyRows;
     }
@@ -578,7 +578,7 @@
       const order=(a,b)=>Number(b.exactTitleLookup)-Number(a.exactTitleLookup)||priority[b.level]-priority[a.level]||a.missingSpecific-b.missingSpecific||Number(b.primaryRecall)-Number(a.primaryRecall)||b.score-a.score||a.essayId.localeCompare(b.essayId);
       const all=scored.filter(x=>x.verified&&!x.hardFailed&&!x.referenceOnly).sort(order);
       const localReferences=scored.filter(x=>x.verified&&(x.hardFailed||x.referenceOnly)).sort(order);
-      const max=Math.max(1,Math.min(65,options.maxResults||5));
+      const max=Math.max(1,Math.min(rows.length,options.maxResults||5));
       const hasSpecific=all.some(r=>r.conditions.some(c=>/^(?:object:|change_target:)/.test(c.code)||['active_attempt','first_encounter','social_practice','junior_one','one_day','must_win','no_win'].includes(c.code)));
       const specificSupported=all.filter(r=>r.missingSpecific===0);
       const pendingDirectObjects=all.filter(r=>r.directSourceFocus&&r.hardUnknown&&r.conditions.filter(c=>c.status==='unknown').every(c=>c.code.startsWith('object:')));

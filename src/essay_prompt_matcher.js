@@ -334,7 +334,7 @@
     if(!corpus||!profileData||!Array.isArray(corpus.essays)||!Array.isArray(profileData.essays))throw Error('缺少范文正文或命题画像');
     const pp=new Map(profileData.essays.map(p=>[p.essayId,p]));
     const rows=corpus.essays.map(e=>({essay:e,profile:pp.get(e.id)}));
-    if(rows.length!==65||rows.some(x=>!x.profile))throw Error('V7正文与V2画像ID不一致或并非65篇');
+    if(!rows.length||rows.length!==pp.size||pp.size!==profileData.essays.length||new Set(rows.map(r=>r.essay.id)).size!==rows.length||rows.some(x=>!x.profile))throw Error('V7正文与V2画像ID不一致');
     return rows;
   }
   function scoreItem(q,row,opts={}){

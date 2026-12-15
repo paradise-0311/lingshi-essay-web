@@ -1,65 +1,81 @@
 {
- "version": "2.0",
- "files": {
-  "data/library.js": {
-   "bytes": 1987401,
-   "sha256": "de4e74ad1e83b7f0c6d93d85c13a835cef9c50eac024d02c2ec55d2f8e9bf2d7"
-  },
-  "index.html": {
-   "bytes": 4337,
-   "sha256": "13cea3be84de73dec8c787c2c5ef4da481584c3e3bcc863a5b570302ef862a2a"
-  },
-  "integration-child.js": {
-   "bytes": 1501,
-   "sha256": "33c166f246a4b0750902119350d0b7bc0f7ec5fc37309d8523893f463dbf03e5"
-  },
-  "src/app.js": {
-   "bytes": 34135,
-   "sha256": "8499c171790dec8ffa1aa04670a2781849eb10ad0b326fde83d999294ae1041c"
-  },
-  "src/book.svg": {
-   "bytes": 396,
-   "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
-  },
-  "src/essay_prompt_matcher.js": {
-   "bytes": 54162,
-   "sha256": "f891e6727c4664b828877222f83d6ccd362e8b642970ab8a33fd36fe698e47a5"
-  },
-  "src/guard.js": {
-   "bytes": 32840,
-   "sha256": "6cd2126859fc4a68268f8f30011f9321b44b4687e7f2e3ef1ce6630fcf03aae2"
-  },
-  "src/leaf.svg": {
-   "bytes": 2086,
-   "sha256": "0429037867be681a6c9bb7fc8a0facad58d2686259c68f08e584fc3076197b7b"
-  },
-  "src/lessons.js": {
-   "bytes": 9457,
-   "sha256": "e8a5a8cacef265b8dfb86b7efbe6f9b79217964d83bc1af7feef8365624f5d94"
-  },
-  "src/search.js": {
-   "bytes": 8617,
-   "sha256": "b6d289adca1b780e9478ebf3a7938a35f20d86c3021a1f6186db1c0adad38254"
-  },
-  "src/study.css": {
-   "bytes": 12564,
-   "sha256": "e43a71053017cc3796789795ac4d39a03c6c658dcdf82925233366a973fca5c6"
-  },
-  "src/system_matcher.js": {
-   "bytes": 34057,
-   "sha256": "9191b56eb57098a362e3ee48d69da5cb7a101642a0ba980e8176b2bbbd3da541"
-  },
-  "src/system_titles.js": {
-   "bytes": 5250,
-   "sha256": "32a54250ba228174dc07a58002b948b9e43c11e1f33cf52e1503e67f9e1b2e42"
-  },
-  "src/task_matcher.js": {
-   "bytes": 66020,
-   "sha256": "901d424db7fdc29c80478afa48d4db8083b20eff5adf3a57daa2f46bc53ff777"
-  },
-  "src/title_suggestions.js": {
-   "bytes": 15813,
-   "sha256": "9327fd0d6937c9b8cfdc3af1e407f38d0127db2fb854b5ac85b1bad2da01e5b1"
+  "version": "2.1",
+  "files": {
+    "data/course.js": {
+      "bytes": 105106,
+      "sha256": "11934aaf31c96992b7898e11d0a9c101eeb65cce15cbdd630cc29cc6d4c6f0f5"
+    },
+    "data/guide.js": {
+      "bytes": 11257,
+      "sha256": "e75c138b2913ee4023703b981ff73ab849c607e11dbc1af5f5e0fc7ee888246d"
+    },
+    "data/library.js": {
+      "bytes": 1877508,
+      "sha256": "77110112e7f596cc4e34ce226ae81510b4ecc2141c26ad84fdde1a7a575667d1"
+    },
+    "index.html": {
+      "bytes": 5012,
+      "sha256": "aaf8050a67f7f571397e54d055ae51435e409f06acfa7314ba4315b5e72870af"
+    },
+    "integration-child.js": {
+      "bytes": 1539,
+      "sha256": "c9f5e5fd17bdc579982cdb9dbf6d07d8c051029a791ea27711b52700a1b6c231"
+    },
+    "src/app.js": {
+      "bytes": 43879,
+      "sha256": "bd7708bc3f4b6d965182cbf5efc9a0192e46daa3e4eb86a50687f7095423640b"
+    },
+    "src/book.svg": {
+      "bytes": 396,
+      "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
+    },
+    "src/essay_prompt_matcher.js": {
+      "bytes": 53688,
+      "sha256": "2ff1506485b7845a77910eb5c1d134eb363e09b4f2d9e8b5cc28db2254729496"
+    },
+    "src/guard.js": {
+      "bytes": 38756,
+      "sha256": "a093505110941eaf34d54610ad0eb9f08754aef03eae27adffba0bbbb38682ed"
+    },
+    "src/leaf.svg": {
+      "bytes": 2086,
+      "sha256": "0429037867be681a6c9bb7fc8a0facad58d2686259c68f08e584fc3076197b7b"
+    },
+    "src/lessons.js": {
+      "bytes": 9787,
+      "sha256": "279b6d24a6711de00bb6332b938f7df49f95b6ffceb6092e215f9435e5c6f8ac"
+    },
+    "src/search.js": {
+      "bytes": 8617,
+      "sha256": "b6d289adca1b780e9478ebf3a7938a35f20d86c3021a1f6186db1c0adad38254"
+    },
+    "src/studio.css": {
+      "bytes": 9135,
+      "sha256": "c067dfe74befcfb80f6bebca2b2848d3d12e4681ee0126b935971b27c6e1b304"
+    },
+    "src/studio.js": {
+      "bytes": 17915,
+      "sha256": "b8e441a3a71c24b6fc71fb1f97dfe9a6d731905c3b4e7d0446d39e4285628f5c"
+    },
+    "src/study.css": {
+      "bytes": 17034,
+      "sha256": "b2e8ddd4c7ea46bd7a1c409c7c3cda23447dcfa3104255f86f6a8330653a3d0d"
+    },
+    "src/system_matcher.js": {
+      "bytes": 34057,
+      "sha256": "9191b56eb57098a362e3ee48d69da5cb7a101642a0ba980e8176b2bbbd3da541"
+    },
+    "src/system_titles.js": {
+      "bytes": 5250,
+      "sha256": "32a54250ba228174dc07a58002b948b9e43c11e1f33cf52e1503e67f9e1b2e42"
+    },
+    "src/task_matcher.js": {
+      "bytes": 66029,
+      "sha256": "2d935171e952d59d62bd3300572fae952fd2290f7bc98e46ca65f337262e8f4c"
+    },
+    "src/title_suggestions.js": {
+      "bytes": 15813,
+      "sha256": "9327fd0d6937c9b8cfdc3af1e407f38d0127db2fb854b5ac85b1bad2da01e5b1"
+    }
   }
- }
 }
