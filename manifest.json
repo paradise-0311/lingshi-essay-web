@@ -1,105 +1,25 @@
 {
-  "version": "2.9",
+  "version": "2.9.1",
   "files": {
-    "data/course.js": {
-      "bytes": 112799,
-      "sha256": "199ccb1edd279f89c18403de298b9dce21809b6ea8104a70e5ca1ab05198801a"
+    "data/reading.js": {
+      "bytes": 2288450,
+      "sha256": "3e2597557ec71705c0457a4bbd9832fcea80d519a7e4e660b340d73116cece0a"
     },
-    "data/expression.js": {
-      "bytes": 277707,
-      "sha256": "839943cb7959f83399d3bc56abb0ea25434bd7f9da49cb4e87c80fd221822673"
+    "data/expressions.js": {
+      "bytes": 574849,
+      "sha256": "cdbca1edccb42a8d8f3838651da5dbeb2f2abb0e7e034ae6a5f3828659084eec"
     },
-    "data/guide.js": {
-      "bytes": 11257,
-      "sha256": "e75c138b2913ee4023703b981ff73ab849c607e11dbc1af5f5e0fc7ee888246d"
-    },
-    "data/library.js": {
-      "bytes": 1907596,
-      "sha256": "3fa43abbccba18fbd9d2a8892317299aeedf0ca8ad38170f808a9668305b0b65"
-    },
-    "data/word-uses.js": {
-      "bytes": 266490,
-      "sha256": "56f7d25ad1687d19cff42a51817d0566c1d86a1250db7c3bc27cdeddd43c8515"
-    },
-    "index.html": {
-      "bytes": 10902,
-      "sha256": "9c6288ecfe85ef19d0bcce339e83e569b6ae9ad21ffe42859461128db063f6b1"
-    },
-    "integration-child.js": {
-      "bytes": 1539,
-      "sha256": "c9f5e5fd17bdc579982cdb9dbf6d07d8c051029a791ea27711b52700a1b6c231"
-    },
-    "src/app.js": {
-      "bytes": 57893,
-      "sha256": "47a0aada4d987234e43cac9efb41c303ce3faa23972b212afb6c9c985a2d3bf0"
+    "src/start.js": {
+      "bytes": 105528,
+      "sha256": "b633481bbcabb48371a4368ff2cabcbbafd93baa8226d6af0442bd8f977252f8"
     },
     "src/book.svg": {
       "bytes": 396,
       "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
     },
-    "src/catalog.css": {
-      "bytes": 31484,
-      "sha256": "b64c899642ca98889c157ecf387412756985e07703a714c0744e8f9c2a9da745"
-    },
-    "src/discover.js": {
-      "bytes": 6359,
-      "sha256": "16d6d1ec5b9ff1b0de28c1d2a281b6a0b1d76bccf47159040e215b04039b32ee"
-    },
-    "src/essay_prompt_matcher.js": {
-      "bytes": 54199,
-      "sha256": "0dc6e33fcd3c2b1e77149bb3d8ee14c671a410b0dceef4406b41d6eb21355d6c"
-    },
-    "src/expression.js": {
-      "bytes": 37272,
-      "sha256": "6694128a4701aa666f11e139294fbef0998a02a1333d0c388e63c51fe0aeb004"
-    },
-    "src/guard.js": {
-      "bytes": 38880,
-      "sha256": "671f600ca510ccbb0acf95e239e919d966e51a449f8f8297021034846ed359e6"
-    },
-    "src/leaf.svg": {
-      "bytes": 2086,
-      "sha256": "0429037867be681a6c9bb7fc8a0facad58d2686259c68f08e584fc3076197b7b"
-    },
-    "src/lessons.js": {
-      "bytes": 9787,
-      "sha256": "279b6d24a6711de00bb6332b938f7df49f95b6ffceb6092e215f9435e5c6f8ac"
-    },
-    "src/materials.js": {
-      "bytes": 7177,
-      "sha256": "239bd6a0348e0e4a73528d96afb4c8477dd7e8addc03c2fc4295d34b9bfc6c33"
-    },
-    "src/search.js": {
-      "bytes": 8617,
-      "sha256": "b6d289adca1b780e9478ebf3a7938a35f20d86c3021a1f6186db1c0adad38254"
-    },
-    "src/studio.css": {
-      "bytes": 8193,
-      "sha256": "d82179cd6228f573e6cddf406c7e380de630a5e232765a3b291c7a211858b04f"
-    },
-    "src/studio.js": {
-      "bytes": 15769,
-      "sha256": "d162679d83b8888d375bb3db9c146b64b23ac24766871a993379ec34f93b56ec"
-    },
-    "src/study.css": {
-      "bytes": 27022,
-      "sha256": "beb80a1db3b92960ca909ae5fa33e5ebcd7d5cd4e53b749bf8ad29ecff54e04a"
-    },
-    "src/system_matcher.js": {
-      "bytes": 34777,
-      "sha256": "e73eadbb2717ca4d6682456ff6b8216d300cabcaa89b9e8217bb437fc64b2030"
-    },
-    "src/system_titles.js": {
-      "bytes": 5250,
-      "sha256": "32a54250ba228174dc07a58002b948b9e43c11e1f33cf52e1503e67f9e1b2e42"
-    },
-    "src/task_matcher.js": {
-      "bytes": 66029,
-      "sha256": "2d935171e952d59d62bd3300572fae952fd2290f7bc98e46ca65f337262e8f4c"
-    },
-    "src/title_suggestions.js": {
-      "bytes": 15813,
-      "sha256": "9327fd0d6937c9b8cfdc3af1e407f38d0127db2fb854b5ac85b1bad2da01e5b1"
+    "index.html": {
+      "bytes": 81507,
+      "sha256": "23f4a56b62deb59d5eda2b0a93ac3de457a8564a6119d1aa0b6f139179999996"
     }
   }
 }
