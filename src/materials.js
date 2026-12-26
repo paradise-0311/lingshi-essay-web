@@ -1,39 +1,40 @@
 'use strict';
 // 编号沿用 61 篇范文的稳定篇号。一件事可以从好几个生活场景进入。
-window.ESSAY_MATERIALS=function({openRead,workshop,run,queryGuide,editNote}){
+window.ESSAY_MATERIALS=function({openRead,readActions,categories,run,queryGuide,editNote}){
  const $=id=>document.getElementById(id);
  const el=(tag,txt='',cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e};
  const btn=(s,f,cls='')=>{const e=el('button',s,cls);e.type='button';e.onclick=f;return e};
- const groups=[
-  ['家庭生活',{
+ const subjects={
+  'material-family':{
    '妈妈':[2,75,11,33,27,49,58,77,76],'爸爸':[102,103,77],'爷爷奶奶':[3,15,71,76,101,110,124,60],
    '外公外婆':[48,49,62,67,73,74,123],'兄弟姐妹':[50],'照顾家人':[3,15,75,50],'老物件':[58,15,123,62],'家的味道':[49,76,47,102,103]
-  }],
-  ['校园生活',{
+  },
+  'material-school':{
    '老师':[8,19,40,79,20],'同学':[25,77,19,82],'考试失利':[33,13,32],'运动会':[19,82],
    '上台发言':[25,77],'参加比赛':[11,19,12,25,61,72,46],'遇到挫折':[5,21,82,11,19,72,53,6],'接纳自己':[46,19,53,82,77]
-  }],
-  ['兴趣特长',{
+  },
+  'material-interest':{
    '体育训练':[19,82,52],'学乐器':[5,12,40,20],'画画':[79,63,27,95,37,32,105],'练字':[7,8,123,11],
    '舞台表演':[6,20,12,46],'滑雪':[43],'换个练法':[40,101,69,43,79,95]
-  }],
-  ['社会生活',{
+  },
+  'material-social':{
    '陌生人':[93,87,89],'街头见闻':[32,68,100,93],'雨中相遇':[93],'田间劳动':[60],
    '手艺人':[68,32,37,100],'帮助别人':[93,50,15]
-  }],
-  ['传统文化',{
+  },
+  'material-culture':{
    '剪纸刺绣':[101,10,67,58],'书画雕刻':[7,69,95,37,63,123],'手艺传承':[10,62,67,68,69,101],
    '节日习俗':[71,103,87,7],'家乡美食':[102,76,103,71,49,47],'戏曲':[100,6,46]
-  }],
-  ['阅读经历',{
+  },
+  'material-reading':{
    '读名著':[110,13,105],'读古诗词':[72,106],'重读旧书':[13,110],'书中的人':[61,110,13],
    '读书解惑':[105,106,72,61]
-  }],
-  ['自然观察',{
+  },
+  'nature':{
    '花草树木':[119,46,51,52,21,5,53,63],'四季变化':[121,74,124,105,47],
    '风雨之后':[53,119],'顽强生长':[124,53,119,51,21],'借物写我':[46,119,52,53,5]
-  }]
- ];
+  }
+ };
+ const groups=categories.map(c=>[c.name,subjects[c.id]]);
  const themes={
   2:'陪伴',3:'长大',5:'坚持',6:'克服困难',7:'耐心',8:'榜样',10:'传承',11:'鼓励',12:'积累',13:'重新发现',15:'照顾家人',
   19:'超越自己',20:'勇气',21:'希望',25:'敢于尝试',27:'脚踏实地',32:'梦想',33:'读懂叮嘱',37:'文化交流',40:'改变方法',
@@ -57,20 +58,19 @@ window.ESSAY_MATERIALS=function({openRead,workshop,run,queryGuide,editNote}){
    if(!block.querySelector('.eventInside')){
     const panel=el('div','','eventInside');
     const ex=c.detail;
-    const quote=btn('',()=>openRead(id,ex.pid),'eventQuote');
+    const quote=btn('',()=>openRead(id,ex.pid,ex.word),'eventQuote');
     const pos=ex.quote.indexOf(ex.word);
     quote.append(ex.quote.slice(0,pos),el('mark',ex.word),ex.quote.slice(pos+ex.word.length));
     panel.append(el('h3','把这一处写细'),quote,el('p',ex.effect));
-    const links=el('div','','actions');
-    links.append(btn('读《'+b.title+'》第 '+ex.pid.slice(1)+' 段 →',()=>openRead(id,ex.pid),'link'),
-      btn('读全文',()=>openRead(id,'full')),btn('看写法',()=>openRead(id)),btn('一文多用',()=>workshop(id,3)));
-    panel.append(links,el('h3','这件事可以写什么题目？'));
+    const prompts=el('details','','eventTopics');
+    prompts.append(el('summary','这件事可以写什么题目？'));
+    panel.append(btn('读《'+b.title+'》第 '+ex.pid.slice(1)+' 段 →',()=>openRead(id,ex.pid,ex.word),'link'),prompts);
     for(const [i,a] of c.angles.filter(t=>t.kind<2).entries()){
      const row=el('div','','eventPrompt tint'+(i%3));
      row.append(btn('《'+a.title+'》',()=>run(a.title,'',null,{id,angle:a}),'eventTitle'),el('p',a.focus));
-     panel.append(row);
+     prompts.append(row);
     }
-    block.append(panel);
+    panel.append(readActions(id));block.append(panel);
    }
    const pos=summary.getBoundingClientRect();
    if(pos.top<0||pos.bottom>window.innerHeight-290)summary.scrollIntoView({block:'start'});
@@ -78,7 +78,9 @@ window.ESSAY_MATERIALS=function({openRead,workshop,run,queryGuide,editNote}){
   return block;
  }
  function choose(i,k){
+  const host=rail.contains(document.activeElement)?rail:tabs;
   group=i;topic=k;searchText='';key.value='';render();
+  host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  }
  function render(){
   const all=group===-1;
@@ -96,7 +98,7 @@ window.ESSAY_MATERIALS=function({openRead,workshop,run,queryGuide,editNote}){
   let ids=all?allIds:bank[topic].map(idOf);
   const heading=el('div','','listHeading');
   if(searchText){
-   const known=groups.flatMap(([label,items])=>Object.entries(items).filter(([k])=>k.includes(searchText)||label===searchText).flatMap(([,ns])=>ns.map(idOf)));
+   const known=categories.some(c=>c.name===searchText)?[]:groups.flatMap(([label,items])=>Object.entries(items).filter(([k])=>k.includes(searchText)||label===searchText).flatMap(([,ns])=>ns.map(idOf)));
    ids=[...new Set([...known,...queryGuide(searchText).ids])];
    heading.append(el('h2','与“'+searchText+'”有关的事'),btn('返回分类',()=>choose(group,topic)));
   }else heading.append(el('h2',all?'可以写哪些事？':'写“'+topic+'”，可以选哪些事？'));
@@ -104,10 +106,16 @@ window.ESSAY_MATERIALS=function({openRead,workshop,run,queryGuide,editNote}){
   list.replaceChildren(heading,choices);
   let count=0;
   const more=btn('再看一些素材 ↓',append,'more');
-  function append(){
+  function append(event){
+   const first=count;
    more.remove();
    for(const id of ids.slice(count,count+10))choices.append(material(id));
-   count+=10;if(count<ids.length)list.append(more);
+   count+=10;if(count<ids.length)choices.after(more);
+   if(event){
+    const target=choices.children[first].querySelector('summary');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+   }
   }
   append();
   if(!ids.length)choices.append(el('p','暂时没找到这样的经历。可以换个人物，或选上面的分类。','emptyMessage'));

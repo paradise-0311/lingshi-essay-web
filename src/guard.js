@@ -2,6 +2,8 @@
 (function(W){
 'use strict';
 const corpus=W.ESSAY_CORPUS, profiles=W.ESSAY_PROFILES, evidence=W.ESSAY_TASK_EVIDENCE;
+if(W.essayBoot?.misses.has('src/title_suggestions.js')||!W.ESSAY_SEARCH)return;
+if(!corpus||!profiles||!W.ESSAY_TAXONOMY||!W.ESSAY_SYSTEM||!W.ESSAY_PROMPT_MATCHER||!W.ESSAY_TITLE_SUGGESTIONS)return;
 const legacy=W.ESSAY_PROMPT_MATCHER.create(corpus,profiles,evidence);
 const originalTips=W.ESSAY_TITLE_SUGGESTIONS.create({corpus,profiles,evidence,ideaData:W.ESSAY_TITLE_IDEAS,engine:legacy});
 const items=W.ESSAY_SYSTEM.profiles, dictionary=W.ESSAY_TAXONOMY;
@@ -66,7 +68,7 @@ const special=[
  [/夺冠|赢得.{0,8}冠军|(?:第[一1]名|一等奖)|获胜|拿冠军|得冠军|获得冠军/,'获胜的结果',/第一名|夺冠|冠军|一等奖/],
  [/合作|协作|分工|集体荣誉|班级做|为班|全班一起|我们班一起|班里做/,'集体协作或服务班级',/合作|一起策划|班级服务|班级做/],
  [/我(?:帮助|帮了|主动帮助|救了|援助|搀扶)|帮助了|帮扶|我为.{0,5}让座/,'我主动帮助别人',/我为|我也折|我从爷爷|我来帮|保护她/],
- [/学校里|校园里|发生在校园|校园生活|在学校/,'校内发生的事',/校园|班会|课间|讲台|学校/],
+ [/学校里|校园里|发生在校园|校园生活|在学校|校内/,'校内发生的事',/校园|班会|课间|讲台|学校/],
  [/写景|景物描写为主/,'以景物为主体',/四季|苇荡|看藤|昙花/],
  [/现场互动|当面互动/,'有当面互动',/互动|对话|问价|撑伞|送来/],
  [/主动救|救命|营救|救出|救援|救了|救我|救人|获救|施救|救助/,'实际救助的过程',/救援|获救|施救/]
@@ -91,13 +93,14 @@ function normalInput(raw,extra){
 function inspect(q,raw,extra){
  const exact=items.find(p=>compact(p.title)===compact(raw)&&!extra);
  const material=q.promptType==='material';
- const t=canonical(q.title),body=canonical(raw);
+ const {promptParts}=W.ESSAY_PROMPT_MATCHER;
+ const t=canonical(q.title),body=promptParts(canonical(raw)).positive;
  const inline=cleanReq(raw.split(/(?:写作)?要求[:：]/).slice(1).join('。'));
  const req=canonical([extra,inline,...q.parts.required.filter(v=>/必须|只能|只写|不得写|限定|要写|禁止|不要写|不能写|不写/.test(v))].filter(Boolean).join('。'));
  const coreMatter=material?(body.match(/(?:请)?(?:围绕|主题是|以)[“"《]?([^。，,；;"”》]{2,20})(?:[”"》]|为主|写一篇|，|,)/)?.[1]||''):'';
  const text=canonical([material?coreMatter:t,req].join('。')).replace(/不强求[^，,。]*/g,'');
- const negs=[...text.matchAll(/(?:禁止|不许|不可以|不得|不准|不想|不能|不允许|不要|不)(?:出现|涉及|以|写|用|选|讲)([^。；;，,]{1,32})/g)].map(m=>m[1]);
- const pos=text.replace(/(?:禁止|不许|不可以|不得|不准|不想|不能|不允许|不要|不)(?:出现|涉及|以|写|用|选|讲)[^。；;，,]+/g,'');
+ const {excluded,positive:pos}=promptParts(text);
+ const negs=unique(excluded.flatMap(x=>/^(?:母亲|父亲)(?:和|或)?(?:父亲|母亲)$/.test(x)?['父亲','母亲']:[x]));
  const clauses=[],seen=new Set();
  function need(label,test,kind='事件',signal=false){
   if(!seen.has(label)){clauses.push({label,test,kind,signal});seen.add(label)}
@@ -170,7 +173,7 @@ function inspect(q,raw,extra){
  if(exemplar)need('练习自己擅长的本领',p=>domains(p).includes('material-interest')&&p.material.primary!=='material-family'&&skillWords.some(k=>term(p,k)),'事件',true);
  if(/写景散文|以写景为主/.test(body))need('以景物为主体',p=>/四季|苇荡|看藤|昙花/.test(fact(p)));
  if(/一天/.test(t)&&/我和.+的一天/.test(t)&&!/_/.test(t))need('从早到晚的经历',p=>/一天|晨曦至黄昏|清晨到晚上/.test(p.material.time),'时间');
- const genre=((pos+'。'+q.parts.required.join('。')).match(/读后感|观后感|倡议书|演讲稿|书信|一封信|议论文|说明文|写景散文|散文|记叙文|日记|发言稿|新闻稿|诗歌体/)||[])[0]||q.system.genre||(/记叙文/.test(body)?'记叙文':'');
+ const genre=((pos+'。'+promptParts(q.parts.required.join('。')).positive).match(/读后感|观后感|倡议书|演讲稿|书信|一封信|议论文|说明文|写景散文|散文|记叙文|日记|发言稿|新闻稿|诗歌体/)||[])[0]||q.system.genre||(/记叙文/.test(body)?'记叙文':'');
  const short=/(?:写|完成|描写)(?:一段|一个)?.{0,7}片段|一段.{0,10}感想|(?:^|[^\d])(?:\d{2}|[12]\d\d)字|小作文/.test(body+extra);
  if(short)need('只写短文或片段',()=>false,'篇幅');
  if(genre&&/书信|一封信|日记|发言稿|新闻稿|说明文|议论文|倡议书|观后感|诗歌体/.test(genre))need('需要'+genre,()=>false,'文体');

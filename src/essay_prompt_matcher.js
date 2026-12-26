@@ -12,7 +12,17 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
   const THEMES=['亲情体验','校园成长','凡人微光','传统文化','读书感悟','托物言志'];
-  const norm=x=>String(x||'').normalize('NFKC').toLocaleLowerCase('zh-CN').replace(/[\s\p{P}\p{S}]/gu,'');
+  // Share repeated normalization across the 61 candidates of a single ranking.
+  // Discard the cache after each call, including queries that fail.
+  let normalized;
+  function norm(x){
+    const raw=String(x||'');
+    const hit=normalized?.get(raw);
+    if(hit!==undefined)return hit;
+    const result=raw.normalize('NFKC').toLocaleLowerCase('zh-CN').replace(/[\s\p{P}\p{S}]/gu,'');
+    normalized?.set(raw,result);
+    return result;
+  }
   const uniq=a=>Array.from(new Set(a.filter(Boolean)));
   const str=x=>String(x==null?'':x);
   const intersects=(a,b)=>a.some(x=>b.includes(x));
@@ -545,6 +555,11 @@
       });
     }
     function rank(parsed,options={}){
+      const previous=normalized;
+      normalized=new Map();
+      try{return rankOnce(parsed,options)}finally{normalized=previous}
+    }
+    function rankOnce(parsed,options){
       if(parsed.titleStructure?.encounterOpen){
         const directions=openDirections(parsed,options);
         const seen=new Set(),all=[];

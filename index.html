@@ -1,23 +1,73 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN" class="booting"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light"><title>妙笔生花 · 领世文学</title>
 <meta name="application-name" content="妙笔生花">
 <meta name="description" content="初中作文自主学习网站。审题选材、练习词句表达、读范文，收藏自己的写作素材。">
 <meta property="og:title" content="妙笔生花 · 领世文学">
 <meta property="og:site_name" content="妙笔生花">
 <meta property="og:description" content="初中作文自主学习网站，提供审题选材、表达升级和范文精读。">
-<link rel="icon" href="src/book.svg?v=cadc41d4df24"><link rel="stylesheet" href="src/study.css?v=28682daecac0"><link rel="stylesheet" href="src/studio.css?v=785a8e88dd16">
+<style>
+.booting body>header,.booting body>main,.booting body>footer{visibility:hidden}
+#boot{background:#f8f8f3;color:#203735;font:16px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+#boot[hidden],#retryLoad[hidden]{display:none!important}
+.booting #boot{position:fixed;inset:0;z-index:20;padding:16vh 24px 24px;text-align:center;overflow:auto}
+#boot strong{display:block;color:#116553;font:700 25px/1.6 SimSun,serif;margin-bottom:12px}
+#retryLoad{min-height:44px;background:#116553;color:white;padding:8px 16px;border-radius:8px;border:0;font:inherit;cursor:pointer}
+.booting #retryLoad{display:block;margin:18px auto}
+html:not(.booting) #boot{display:flex;align-items:center;justify-content:center;gap:12px;color:#76431d;background:#f8e9d6;padding:8px 16px;font-size:14px}
+html:not(.booting) #boot strong{display:none}
+#retryLoad{flex:none}
+</style>
+<script>
+window.essayBoot=(()=>{
+ const misses=new Set();
+ const capture=e=>{
+  const el=e.target;
+  if(el.tagName==='SCRIPT'||(el.tagName==='LINK'&&el.rel==='stylesheet'))
+   misses.add(el.getAttribute('src')?.split('?')[0]||'样式');
+ };
+ window.addEventListener('error',capture,true);
+ let ready=false,partial='',timer;
+ const notice=text=>{
+  document.getElementById('loadText').textContent=text;
+  document.getElementById('retryLoad').hidden=false;
+ };
+ document.addEventListener('DOMContentLoaded',()=>{
+  clearTimeout(timer);window.removeEventListener('error',capture,true);
+  if(!ready){
+   const name=misses.has('src/app.js')?'学习页面':misses.has('data/library.js')?'范文数据':'学习内容';
+   notice(name+'未能加载，请检查网络后重试。');
+   return;
+  }
+  if(partial||misses.size)notice(partial||'部分内容尚未加载，请检查网络后重试。');
+  else document.getElementById('boot').hidden=true;
+  document.documentElement.classList.remove('booting');
+ });
+ return {
+  misses,
+  start(){
+   document.getElementById('retryLoad').onclick=()=>location.reload();
+   timer=setTimeout(()=>notice('加载时间较长，请检查网络，或再试一次。'),9000);
+  },
+  ready(message=''){ready=true;partial=message}
+ };
+})();
+</script>
+<link rel="icon" href="src/book.svg?v=cadc41d4df24"><link rel="stylesheet" href="src/study.css?v=beb80a1db3b9"><link rel="stylesheet" href="src/studio.css?v=d82179cd6228">
 <script defer src="data/library.js?v=3fa43abbccba"></script><script defer src="data/guide.js?v=e75c138b2913"></script><script defer src="src/search.js?v=b6d289adca1b"></script>
-<script defer src="src/essay_prompt_matcher.js?v=2ff1506485b7"></script><script defer src="src/task_matcher.js?v=2d935171e952"></script>
-<script defer src="src/title_suggestions.js?v=9327fd0d6937"></script><script defer src="src/system_matcher.js?v=9191b56eb570"></script>
-<script defer src="src/system_titles.js?v=32a54250ba22"></script><script defer src="src/guard.js?v=a09350511094"></script>
-<script defer src="src/lessons.js?v=279b6d24a671"></script><script defer src="data/course.js?v=199ccb1edd27"></script><script defer src="src/studio.js?v=15d13968e4fe"></script><script defer src="data/expression.js?v=838666e1ecb5"></script><script defer src="data/word-uses.js?v=56f7d25ad168"></script><script defer src="src/materials.js?v=7cf2973469da"></script>
-<script defer src="src/expression.js?v=4fb996f4186b"></script>
-<script defer src="src/discover.js?v=d5993b8a694e"></script>
-<script defer src="src/app.js?v=1cad8cad7351"></script><script defer src="integration-child.js?v=c9f5e5fd17bd"></script>
-<link rel="stylesheet" href="src/catalog.css?v=4829fbbb2244">
-</head><body data-start="quotes">
-<header><div class="wrap head"><a class="brand" href="#home"><svg width="25" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 7C10 4 5 4 2 5v16c4-1 8-1 11 1 3-2 7-2 11-1V5c-3-1-8-1-11 2v15" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>妙笔生花<span>领世文学</span></a>
+<script defer src="src/essay_prompt_matcher.js?v=0dc6e33fcd3c"></script><script defer src="src/task_matcher.js?v=2d935171e952"></script>
+<script defer src="src/title_suggestions.js?v=9327fd0d6937"></script><script defer src="src/system_matcher.js?v=e73eadbb2717"></script>
+<script defer src="src/system_titles.js?v=32a54250ba22"></script><script defer src="src/guard.js?v=671f600ca510"></script>
+<script defer src="src/lessons.js?v=279b6d24a671"></script><script defer src="data/course.js?v=199ccb1edd27"></script><script defer src="src/studio.js?v=d162679d83b8"></script><script defer src="data/expression.js?v=839943cb7959"></script><script defer src="data/word-uses.js?v=56f7d25ad168"></script><script defer src="src/materials.js?v=239bd6a0348e"></script>
+<script defer src="src/expression.js?v=6694128a4701"></script>
+<script defer src="src/discover.js?v=16d6d1ec5b9f"></script>
+<script defer src="src/app.js?v=47a0aada4d98"></script><script defer src="integration-child.js?v=c9f5e5fd17bd"></script>
+<link rel="stylesheet" href="src/catalog.css?v=b64c899642ca">
+</head><body data-start="word">
+<div id="boot" role="status"><strong>妙笔生花</strong><span id="loadText">正在加载学习内容…</span><button type="button" id="retryLoad" hidden>重新加载</button></div>
+<noscript><style>#boot{display:none}</style>请开启 JavaScript 后再打开学习页面。</noscript>
+<script>window.essayBoot.start()</script>
+<header><div class="wrap head"><a class="brand" href="./index.html?express" aria-label="妙笔生花，返回词语升级"><svg width="25" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 7C10 4 5 4 2 5v16c4-1 8-1 11 1 3-2 7-2 11-1V5c-3-1-8-1-11 2v15" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>妙笔生花<span>领世文学</span></a>
 <nav aria-label="学习入口">
 <button id="modeMatch" data-view="home">审题选材</button>
 <button id="modeExpress" data-view="express">表达升级</button>
@@ -87,21 +137,27 @@
  <dialog id="expressionDetail" aria-labelledby="sheetTitle">
   <div class="sheetHead"><h2 id="sheetTitle"></h2><button id="backToSamples">关闭 <span aria-hidden="true">×</span></button></div>
   <section id="expressionResults" tabindex="-1" aria-label="表达升级示范"></section>
-  <div class="sheetFoot"><button id="goRelated"></button><button id="keepGroup"></button></div>
+  <div class="sheetFoot"><div class="saveNotice" id="sheetAlert" hidden></div><button id="goRelated"></button><button id="keepGroup"></button></div>
  </dialog>
 </section>
 <section id="read" hidden>
-<div class="pageTitle"><h1>范文库</h1><button class="manual" aria-expanded="false" aria-controls="searchShelf">搜索范文</button></div>
+<div class="catalogTop"><h1>范文库</h1><button class="manual" aria-expanded="false" aria-controls="searchShelf">搜索范文</button></div>
+<div class="catalogGrid">
+<div id="readTopics" class="catalogRail" role="group" aria-label="范文分类"></div>
+<div class="catalogMain">
 <div id="searchShelf" hidden><div class="searchline"><input id="query" type="search" placeholder="搜奶奶、凡人微光、托物言志…" aria-label="检索范文"><select id="scope" aria-label="范围"><option value="all">全部内容</option><option value="content">事件与原文</option><option value="technique">写作方法</option></select><button id="reset">清除筛选</button></div>
 </div>
 <div id="courseDoor" hidden></div>
 <div id="readingPick"></div>
-<div id="readTopics" aria-label="快速选主题"></div>
-<details id="moreFilters"><summary>按素材、主题和写法筛选</summary><div id="filters"></div></details><div id="counts" class="sectionTitle" aria-live="polite"></div><div id="library"></div><button id="load">再看 10 篇 ↓</button>
+<details id="moreFilters"><summary>按立意和写法筛选</summary><div id="filters"></div></details>
+<div id="activeFilters" role="group" aria-label="已选条件" hidden></div>
+<div id="counts" class="sectionTitle" aria-live="polite"></div><div id="library"></div><button id="load">再看 10 篇 ↓</button>
+</div>
+</div>
 </section>
 <section id="notes" hidden></section>
 <footer><span>妙笔生花　·　领世文学</span><button id="how">使用说明</button></footer>
 </main>
-<dialog id="reader" aria-labelledby="readingTitle"><div class="bar"><button id="close">← 返回</button><button id="analysis">读写法</button><button id="bodyBtn">读全文</button><button id="font">字号＋</button><button id="keep">收藏</button></div><article id="article"></article></dialog>
+<dialog id="reader" aria-labelledby="readingTitle"><div class="bar"><button id="close">← 返回</button><button id="bodyBtn">读全文</button><button id="analysis">学写法</button><button id="font">字号＋</button><button id="keep">收藏</button><div class="saveNotice" id="readerAlert" hidden></div></div><article id="article"></article></dialog>
 <div id="status" role="status" aria-live="polite"></div>
 </body></html>

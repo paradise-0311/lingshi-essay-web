@@ -53,10 +53,16 @@ window.ESSAY_DISCOVER = function({openRead}){
  function feature(){
   const id=library[index],book=STUDY.essays.get(id),sample=ESSAY_COURSE[id].detail;
   const hero=el('section','','readingHero');
-  const top=el('div','','quickHeading');
-  top.append(el('h2','先读一段'),btn('换一段',()=>{index=(index+1)%library.length;feature();$('readingPick').querySelector('button').focus({preventScroll:true})}));
-  const quote=btn(sample.quote,()=>openRead(id,sample.pid),'readQuote');
-  hero.append(top,quote,btn('读《'+book.title+'》第 '+sample.pid.slice(1)+' 段',()=>openRead(id,sample.pid),'jumpText'));
+  hero.setAttribute('aria-label','范文选段');
+  const actions=el('div','','pickActions');
+  const read=()=>openRead(id,sample.pid,sample.word);
+  const quote=btn(sample.quote,read,'readQuote');
+  const swap=btn('换一段',()=>{
+   index=(index+1)%library.length;feature();
+   $('readingPick').querySelector('.swapQuote').focus({preventScroll:true});
+  },'swapQuote');
+  actions.append(btn('读《'+book.title+'》第 '+sample.pid.slice(1)+' 段',read,'jumpText'),swap);
+  hero.append(quote,actions);
   $('readingPick').replaceChildren(hero);
  }
  feature();

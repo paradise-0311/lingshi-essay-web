@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const base=root.ESSAY_PROMPT_MATCHER, tax=root.ESSAY_TAXONOMY;
+if(!tax)return;
 const defs=tax.groups.flatMap(g=>g.items), ids=defs.map(d=>d.id);
 const intentWords=[
  /热爱|梦想|理想|追梦|志向|向往|兴趣/,/坚持|沉潜|积累|持之以恒|恒心|有恒|持则|锲而不舍|磨砺|长期主义|日复一日|努力|奋斗|全力以赴/,
@@ -36,9 +37,18 @@ function repair(raw){
  if(s.length<70&&!/[“"《\n]/.test(s))s=s.replace(/^(被|藏在|品尝) +(?=点亮|里|的滋味)/,'$1____').replace(/让\s+我/g,'让我').replace(slot,'____');
  return s;
 }
+// Separate prohibitions before extracting teaching cues. Keep the full prompt for display.
+function promptParts(raw){
+ const excluded=[];
+ const positive=String(raw||'').replace(/(?:不强求|不要求|不必写|不需要写)[^，,。；;！？\n]*/g,' ')
+  .replace(/(?:禁止|不许|不可以|不可|不得|不准|不想|不能|不允许|不要|避免|不)(?:出现|涉及|描写|以|写|用|选|讲)(?:到|关于)?([^。；;，,！？\n]+?)(?=(?:而要写|而是写|但要写|改为写)|[。；;，,！？\n]|$)/g,
+    (_,s)=>{excluded.push(...s.split(/、|或者|或是/).map(x=>x.trim()).filter(Boolean));return ' '});
+ return {positive,excluded};
+}
 function interpret(q){
- const material=q.promptType==='material', title=material?'':q.title;
- const text=(material?q.raw.split(/写作要求|要求[:：]/)[0]:title)+' '+q.extra;
+ const material=q.promptType==='material', title=material?'':promptParts(q.title).positive;
+ const raw=promptParts(q.raw).positive;
+ const text=(material?raw.split(/写作要求|要求[:：]/)[0]:title)+' '+promptParts(q.extra).positive;
  let intents=[],hints=text.replace(/\s/g,'');
  const set=(n,clue)=>{if(!intents.some(x=>x.id===ids[n-1]))intents.push({id:ids[n-1],name:defs[n-1].name,clue,why:defs[n-1].core_question})};
  if(material){
@@ -66,16 +76,16 @@ function interpret(q){
  }
  if(material&&/前行的力量/.test(hints))for(const n of [3,12,8])set(n,'获得前行力量的经历');
  if(/智慧|学问/.test(title)){
-  if(/解决问题|做事|办法/.test(q.raw))set(4,'从解决问题的方法理解道理');
-  if(/话语|一言一行/.test(q.raw))set(10,'话语带来的启发');
-  if(/草木|一棵树|一丛花|自然/.test(q.raw))set(11,'由观察自然发现道理');
+  if(/解决问题|做事|办法/.test(raw))set(4,'从解决问题的方法理解道理');
+  if(/话语|一言一行/.test(raw))set(10,'话语带来的启发');
+  if(/草木|一棵树|一丛花|自然/.test(raw))set(11,'由观察自然发现道理');
  }
  if(/走进_+/.test(title))for(const n of [11,12,13,9,6])set(n,'走进一种生活或体验');
  if(/走出_+/.test(title))for(const n of [3,4,5,6])set(n,'走出困境或旧有的自我');
  const task=[title,q.extra,...q.parts.required].join('；').replace(/\s/g,'');
  const instruction=material&&q.raw.length<100?q.raw:'';
  const required=[task,instruction,...(q.raw.match(/(?:请联系你初中阶段|七年级这一年|这一学年你在初二|初三这一年|进入初中已经|中学的新校园)/g)||[])].join('；');
- const subject=required.replace(/不强求[^，,。；;]*|不要求[^，,。；;]*|(?:不能|不要|不得|不写|禁止)[^，,。；;]*/g,'');
+ const subject=promptParts(required).positive;
  const d=domains.flatMap((r,i)=>r.test(subject)?[tax.materials[i].id]:[]);
  const methods=methodWords.flatMap((r,i)=>r.test(subject)?[tax.methods[i].id]:[]);
  const tests=[];
@@ -134,9 +144,10 @@ function interpret(q){
  for(const [pat,re] of [[/家庭|亲情/,/家庭/],[/读书|阅读/,/阅读/],[/比赛/,/比赛|参赛|考级|运动会/],[/校园/,/校园/],[/母亲|妈妈/,/母亲|妈妈/],[/父亲|爸爸/,/父亲|爸爸/]]){
   if(task.split(/[。；，,;]/).some(s=>/不写|不可写|不能写|禁止|不得写|不能涉及|不要写|不允许|没有/.test(s)&&pat.test(s)))need('排除'+pat.source.split('|')[0],x=>!re.test(x.labels+x.b.summary+x.b.title));
  }
- const genre=(required.match(/演讲稿|书信|一封信|日记|诗歌体|议论文|倡议书|说明文|发言稿|新闻稿|读后感|记叙文|散文/)||[])[0]||'';
- if(/禁止|不能写|不写|不得写/.test(q.extra))for(const m of q.extra.matchAll(/(?:禁止|不能写|不写|不得写)(?:到|关于)?([^。；，,、 ]{2,8})/g)){
-   const token=m[1].replace(/的事|经历|题材|类$/g,'');
+ const genre=(subject.match(/演讲稿|书信|一封信|日记|诗歌体|议论文|倡议书|说明文|发言稿|新闻稿|读后感|记叙文|散文/)||[])[0]||'';
+ for(const exclusion of promptParts(q.extra).excluded){
+   if(/姓名|人名|校名|真实地名|个人信息/.test(exclusion))continue;
+   const token=exclusion.replace(/的事|经历|题材|类$/g,'');
    if(token.length>1)need('排除'+token,x=>!x.b.body.includes(token)&&!x.b.title.includes(token));
  }
  // Explicit extra requirements must be verified even when the title already matches.
@@ -146,7 +157,7 @@ function interpret(q){
   const fact=stated.replace(/^(?:是|在|要写|写出|写|围绕|发生在|写到|有|出现|关于)+/,'').replace(/(亲身|真实|发生|亲历|具体|一次|一件|一名|一位|亲自|经过|经历|故事|的事|这个|自己|我们|的|我|了|\s)/g,'');
   if(fact.length<2||/^\d+字|真情实感|内容健康|文体不限|题目补充|题目自拟/.test(fact))continue;
   const known=/初[一二三中]|[七八九]年级|陌生人|亲人|爷爷|爸爸|妈妈|母亲|父亲|奶奶|长辈|老师|校园|学校|课堂|班级|同学|课间|实际|参与|参加|劳动|反哺|回馈|团队合作|伙伴|夺冠|最终获胜|第一名|获奖|冠军|跳高|比赛|运动会|合作|读后感|记叙文|演讲稿|书信|细节描写|写人|亲手|制作|实践|动作描写|细节刻画|心理描写|第一人称|帮助|支持|挫折|改变|成长|场景|体现|完成|时代|阶段|发生过|回报|坚持|组织|阅读|生活|互助|给|和|与|学|做|去|在/g;
-  const rest=fact.replace(known,'').replace(/^(?:骑|打|弹|吹|踢|写|画)(?=..)/,'');
+  const rest=fact.replace(/校内|校园里|学校里|以后/g,'').replace(known,'').replace(/^(?:骑|打|弹|吹|踢|写|画)(?=..)/,'');
   if(rest.length<2||presentWord(rest)||tests.some(t=>t.label===fact||t.label===rest))continue;
   need('补充要求「'+rest+'」',x=>x.b.body.includes(rest)||x.p.narrative_focus.includes(rest));
   function presentWord(v){return [...domains,...intentWords,...methodWords].some(r=>r.exec(v)?.[0]===v)}
@@ -154,7 +165,7 @@ function interpret(q){
  if(/课间/.test(subject))need('课间的具体活动',x=>/课间.{0,20}(?:活动|练习|踢|打|玩|跑|学|找到我|音乐教室)/.test(x.b.body)&&!/课间不/.test(x.b.body));
  
  const form=q.promptType==='material'?'材料':q.promptType==='topic'?'话题':q.titleStructure.incomplete?'半命题':'命题';
- return {form,intents,domains:d,methods,tests,genre,task,material,eyes:distinct([...intents.map(x=>x.clue),...tests.map(x=>x.cue),...q.conditions.map(c=>c.label)]),short:/不少于(?:[1-9]\d|1\d\d)字/.test(q.raw)};
+ return {form,intents,domains:d,methods,tests,genre,task:promptParts(task).positive,material,eyes:distinct([...intents.map(x=>x.clue),...tests.map(x=>x.cue),...q.conditions.map(c=>c.label)]),short:/不少于(?:[1-9]\d|1\d\d)字/.test(raw)};
 }
 function create(corpus,profiles,evidence){
  const old=base.create(corpus,profiles,evidence);
@@ -288,5 +299,5 @@ function create(corpus,profiles,evidence){
  }
  return {...old,version:'3.0-draft',parse,rank,openDirections:q=>rank(q).directions,diagnostic:(q,id,opt={})=>{const x=rows.find(v=>v.b.id===id);return x&&assess(q,x,interpret(q),opt)}};
 }
-root.ESSAY_PROMPT_MATCHER={...base,create,version:'3.0-draft'};
+root.ESSAY_PROMPT_MATCHER={...base,create,promptParts,version:'3.0-draft'};
 })(window);
