@@ -1,10 +1,35 @@
 {
-  "version": "2.1",
+  "version": "2.5",
   "engine": "1.2",
-  "date": "2026-12-15",
+  "date": "2026-12-26",
   "essays": 61,
   "paragraphs": 517,
   "exercises": 183,
   "topicNames": 35,
-  "manifest": "manifest.json"
+  "manifest": "manifest.json",
+  "expression": {
+    "words": 100,
+    "scenes": 118,
+    "examples": 157,
+    "pairs": 38,
+    "excerpts": 467,
+    "linkedExamples": 136
+  },
+  "browse": {
+    "materialCategories": 7,
+    "topics": 45,
+    "stories": 61,
+    "expressionCategories": 8,
+    "basicWords": 100,
+    "wordContexts": 338,
+    "wordChoices": 752,
+    "sentenceExamples": 119,
+    "examplesWithSources": 467,
+    "primary": 208,
+    "extended": 148,
+    "transfer": 111,
+    "contextsWithReadings": 196,
+    "wordGroupsWithReadings": 99,
+    "wordComparisons": 33
+  }
 }

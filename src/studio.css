@@ -1,5 +1,5 @@
 /* The reading room shares the original paper palette. */
-#courseDoor,.studyTop,.learnNav,.lenses,.legend,.selectors,.noteHeader,.forward,.flowStep,.saveFeedback,.topicList{display:flex;align-items:center}
+#courseDoor,.studyTop,.learnNav,.lenses,.legend,.selectors,.noteHeader,.forward,.flowStep,.topicList{display:flex;align-items:center}
 #courseDoor{padding:20px 23px;gap:24px;margin:30px auto 0;background:#f1f2e8;border-left:4px solid #749683;justify-content:space-between}
 #courseDoor button{flex-shrink:0}
 .doorInfo small,.eyebrow{font:600 14px/1.6 var(--font);color:#346751;letter-spacing:.06em}
@@ -23,7 +23,7 @@
 .sheet>h2{font-size:27px;line-height:1.6;margin:8px 0 16px}
 .sheet .eyebrow{display:block;margin-bottom:5px}
 .sheet textarea{margin-top:8px}
-.lenses,.selectors,.topicList,.saveFeedback{gap:6px;flex-wrap:wrap}
+.lenses,.selectors,.topicList{gap:6px;flex-wrap:wrap}
 .lenses{justify-content:center;padding:10px 0;background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #e9ece5}
 .lenses .selector,.selectors .selector,.topicList .selector{padding:8px 15px;font-size:15px;border-radius:7px;color:#365c54}
 .lenses .selector[aria-pressed=true],.selectors .selector[aria-pressed=true],.topicList .selector[aria-pressed=true]{background:#275d50;color:white}
@@ -75,12 +75,7 @@
 .verdict .inkbutton+.inkbutton{margin-left:16px}
 .topicList .selector{padding:8px}
 .difficulty{margin-bottom:22px}
-.draftFields label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
-.draftFields textarea{font-weight:400;background:#fff;font-size:17px;line-height:1.85}
-.selfCheck{background:#edf3ea;border-radius:9px;padding:18px 22px;margin:15px 0}
-.selfCheck label{display:flex;gap:12px;align-items:baseline;padding:7px 0;cursor:pointer}
-.selfCheck input{width:17px;height:17px;flex-shrink:0;accent-color:var(--green);transform:translateY(3px)}
-.bigtype .annotLine{font-size:24px}.bigtype p,.bigtype .sourceQuote span,.bigtype textarea{font-size:20px}
+.bigtype .annotLine{font-size:24px}.bigtype p,.bigtype .sourceQuote span{font-size:20px}
 @media(max-width:760px){
  #courseDoor{order:2;display:flex;gap:12px;margin:16px 0;padding:14px 12px}
  .doorInfo small{font-size:12px}
@@ -119,10 +114,9 @@
  .selectors .selector,.topicList .selector{font-size:14px;padding:7px 9px}
  .difficulty{gap:3px;justify-content:space-between}
  .difficulty .selector{font-size:clamp(12px,3.4vw,15px);padding:7px 5px}
- .angleBox,.selfCheck{padding:14px}
+ .angleBox{padding:14px}
  .angleBox h3{font-size:20px}
  .angleBox .selector{font-size:13px;padding:7px}
- .selfCheck label{font-size:15px}
  .sourceQuote span{font-size:17px}
 }
 @media(max-width:350px){.studyBody{padding:0 10px}.lenses .selector{padding:5px 3px}.angleBox .selectors{gap:4px}.angleBox .selector{padding:6px}}
@@ -138,4 +132,3 @@
 .topicGuide strong{color:#795822;font-size:14px}
 .topicGuide p{margin-bottom:0}
 .topicGuide button{padding:4px 0;text-align:left}
-

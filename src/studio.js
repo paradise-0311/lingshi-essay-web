@@ -8,9 +8,9 @@ const txt=t=>el('p',t),muted=t=>el('p',t,'muted'),h2=t=>el('h2',t),h3=t=>el('h3'
 const btn=(t,fn,cls='inkbutton')=>{const b=el('button',t,cls);b.type='button';b.onclick=fn;return b};
 const select=(t,fn,on)=>{const b=btn(t,fn,'selector');b.setAttribute('aria-pressed',String(on));return b};
 const lineNumber=k=>'第 '+k.slice(1)+' 段';
-const tabNames=['读一读','想一想','拆一拆','学一学','练一练'],lenses=['纯净阅读','结构标注','精彩细节','立意分析','写法赏析'];
+const tabNames=['读一读','想一想','拆一拆','学一学','写作提示'],lenses=['纯净阅读','结构标注','精彩细节','立意分析','写法赏析'];
 const levels=['基础 · 写一句','提升 · 写一段','综合 · 列提纲'];
-const modeHints=['按原文顺序，慢慢读一遍。','点有色段落，看看它在文章里起什么作用。','点标出的原句，看看一个词怎样写出人物或景物。','点有颜色的句子，找出支持这层意思的证据。','点有颜色的句子，看看作者怎么写、你可以怎么学。'];
+const modeHints=['按原文顺序，慢慢读一遍。','点有色段落，看看它在文章里读一读，想一想。','点标出的原句，看看一个词怎样写出人物或景物。','点有颜色的句子，找出支持这层意思的证据。','点有颜色的句子，看看作者怎么写、你可以怎么学。'];
 const storage='ls.essay.21.',cache=new Map();
 function read(k){
  if(cache.has(k))return cache.get(k);
@@ -87,8 +87,8 @@ function collect(){
  if(lens===2){
   const d=lesson.detail;add(all,d.pid,d.quote,'d','细读“'+d.word+'”',[['抓住这一笔',d.effect],['为什么落在这里',lesson.reading],['换成自己',lesson.tasks[0]]])
  }
- if(lens===3)themes().forEach((v,i)=>v.evidence.forEach(e=>add(all,e.paragraph_id,e.quote,'i'+i,titleFor(v),[['从哪里读出来',v.reason||lesson.reading],['再想一步',lesson.question],['试着迁移',lesson.tasks[1]]],1)));
- if(lens===4)p.actual_methods.forEach((v,i)=>v.evidence.forEach(e=>add(all,e.paragraph_id,e.quote,'m'+i,v.method_name,[['怎么写',methodText(v)],['起什么作用',v.teaching_value],['怎样模仿',i===0?lesson.tasks[0]:v.advice]],i===0?0:1)));
+ if(lens===3)themes().forEach((v,i)=>v.evidence.forEach(e=>add(all,e.paragraph_id,e.quote,'i'+i,titleFor(v),[['从哪里读出来',v.reason||lesson.reading],['再想一步',lesson.question],['换你来写',lesson.tasks[1]]],1)));
+ if(lens===4)p.actual_methods.forEach((v,i)=>v.evidence.forEach(e=>add(all,e.paragraph_id,e.quote,'m'+i,v.student_name,[['怎么写',methodText(v)],['读一读，想一想',v.teaching_value],['怎样模仿',i===0?lesson.tasks[0]:v.advice]],i===0?0:1)));
  return all
 }
 function showNote(mark,prefer,scroll=true){
@@ -101,7 +101,7 @@ function showNote(mark,prefer,scroll=true){
  if(keys.length>1)for(const k of keys)picks.append(select(targets.find(t=>t.key===k).headline,()=>showNote(mark,k),k===selection));
  notePane.replaceChildren(box('noteHeader',eyebrow(lineNumber(hit.pid)),btn('收起 ×',()=>{notePane.hidden=true;activeMark.classList.remove('active');mark.focus({preventScroll:true})})),picks,h3(hit.headline));
  for(const [tag,v] of hit.pairs)notePane.append(el('b',tag),txt(v));
- notePane.append(btn('我也试一试 →',()=>startTask(hit.task),'go'));
+ notePane.append(btn('看写作提示 →',()=>startTask(hit.task),'go'));
  notePane.hidden=false;notePane.scrollTop=0;
  if(matchMedia('(max-width:760px)').matches){
   mark.closest('.annotLine').after(notePane);
@@ -148,16 +148,8 @@ function reader(){
  const layout=box(lens?'paperLayout marked':'paperLayout',paper,notePane);layout.dataset.mode=lens;body.append(layout)
 }
 function think(){
- const field=el('textarea');field.rows=3;field.maxLength=1400;field.placeholder='从第几段、哪个词读出了什么？';field.setAttribute('aria-label','我读出的意思');
- const key='thought.'+id,stored=read(key);
- field.value=typeof stored==='string'?stored:'';
- const status=muted('先说自己的理解，再展开下面的读法。想法暂存在当前浏览器。');
- field.oninput=()=>{status.textContent=put(key,field.value||null)?'想法已在当前浏览器暂存。':'只能在本次页面保留，请及时复制。'};
- const save=btn('记下我的理解',()=>{if(!field.value.trim()){field.focus();return}
-  const ok=config.save({title:'读《'+book.title+'》的想法',text:field.value.trim(),sourceId:id});
-  status.textContent=ok?'已存入我的素材库。':'已保留在本页，请及时导出文本。';put(key,null);field.value=''
- });
- body.append(eyebrow('先想一想'),h2(lesson.question),field,status,save);
+  body.append(eyebrow('先想一想'),h2(lesson.question),muted('先在文中找依据，再展开下面的读法。'));
+
  themes().forEach((v,i)=>{
   const d=el('details','','ideaFold');d.append(el('summary',(i?'另一种想法　':'一种读法　')+titleFor(v)),txt(v.reason||lesson.reading));
   for(const e of v.evidence)d.append(source(e,3,'i'+i));body.append(d)
@@ -172,13 +164,12 @@ function structure(){
   jumpBtn.append(el('span',String(i+1).padStart(2,'0'),'flowIndex'),box('flowDesc',el('b',s.label),txt(s.text)),el('small',lineNumber(s.ids[0])+' ↗'));
   li.append(jumpBtn);flow.append(li)
  }
- body.append(flow,box('brief',eyebrow('选材时想一想'),txt(lesson.tasks[2]),btn('列我自己的提纲 →',()=>startTask(2))))
+ body.append(flow,box('brief',eyebrow('选材时想一想'),txt(lesson.tasks[2]),btn('看提纲提示 →',()=>startTask(2))))
 }
-
 
 function transfer(){
  body.append(eyebrow('一文多用'),h2('换一道题，这件事还能写吗？'),txt(p.event.scene));
- const labels=['保留原重点','调整重点','只借写法'],options=lesson.angles;
+ const labels=['保留原重点','调整重点','换件事写'],options=lesson.angles;
  const picker=box('topicList'),activity=box('angleBox');body.append(picker,activity);
  function render(){
   picker.replaceChildren();activity.replaceChildren();
@@ -189,10 +180,10 @@ function transfer(){
   function answer(i){
    done=i;outcome.replaceChildren();[...controls.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
    outcome.append(eyebrow((i===z.kind?'你抓住了题眼':'再对照题目读一遍')+'　·　'+labels[z.kind]),txt(z.focus));
-   if(z.kind===2)outcome.append(muted('能借的写法　'+methodText(p.actual_methods[0])));
+   if(z.kind===2)outcome.append(muted('可以这样读　'+methodText(p.actual_methods[0])));
    outcome.append(btn('回看'+lineNumber(z.pid)+' ↗',()=>jump(1,z.pid,null)));
-   if(z.kind===1)outcome.append(btn('试列提纲 →',()=>startTask(2,z)));
-   if(z.kind===2)outcome.append(btn('练习这一笔 →',()=>startTask(0)));
+   if(z.kind===1)outcome.append(btn('看提纲提示 →',()=>startTask(2,z)));
+   if(z.kind===2)outcome.append(btn('看细节提示 →',()=>startTask(0)));
   }
   labels.forEach((s,i)=>controls.append(select(s,()=>answer(i),false)));
   if(done!==false)answer(done);
@@ -202,7 +193,7 @@ function transfer(){
  body.append(eyebrow('写法赏析'),h2('挑一处，看看作者怎么写'));
  for(const [i,m]of p.actual_methods.entries()){
   const d=el('details','','ideaFold');d.open=i===0;
-  d.append(el('summary',m.method_name+'　·　'+m.method_level),txt(methodText(m)),source(m.evidence[0],4,'m'+i),txt(m.teaching_value),muted('试着写　'+(i===0?lesson.tasks[0]:m.advice)),muted(m.boundary));body.append(d)
+  d.append(el('summary',m.student_name+'　·　'+m.method_level),txt(methodText(m)),source(m.evidence[0],4,'m'+i),txt(m.teaching_value),muted('动笔试试　'+(i===0?lesson.tasks[0]:m.advice)));body.append(d)
  }
 }
 matchMedia('(max-width:760px)').addEventListener('change',()=>{if(root.open&&step===0)go(0,place)});
@@ -211,7 +202,7 @@ function practice(){
  const switcher=box('selectors difficulty');
  levels.forEach((s,i)=>switcher.append(select(s,()=>{level=i;currentKey=null;go(4)},level===i)));
  const target=level===2?(currentKey||lesson.angles[1]):null;
- const key='draft.'+id+'.'+level+(target?'.'+lesson.angles.indexOf(target):'');
+
  const task=target&&target!==lesson.angles[1]?target.focus:lesson.tasks[level];
  const prompt=target?'《'+target.title+'》':['写一个看得见的细节','写一段自己的经历'][level];
  const checks=[
@@ -219,39 +210,25 @@ function practice(){
  ['这一段能让读者看见一个完整的场面吗？','写的是自己经历过的事吗？','哪一句最能让人看出变化？'],
  ['三处材料都在回答题目吗？','准备详写哪一步？能否删掉一处离题的背景？','结尾能从前文的动作和选择里读出来吗？']
  ][level];
- body.append(switcher,eyebrow(level===2?'参考题目　·　可以改成自己的题名':'合上原文，换自己的生活来写'),h2(prompt),txt(task));
- const old=read(key),stored=Array.isArray(old?.lines)?old.lines:[];
- const fields=box('draftFields'),counter=muted(''),hint=muted('练习草稿仅在当前浏览器暂存。共用设备上请勿填写真实姓名或联系方式。');
- const labels=level===2?['开头　从哪个画面写起？','经过　重点写哪个变化？','收束　最后留下什么？']:['我的练习'];
- const lengths=[600,2400,1800];
- const areas=labels.map((s,i)=>{
-  const label=el('label',s),field=el('textarea');field.rows=level===2?2:level===1?6:3;
-  field.value=typeof stored[i]==='string'?stored[i]:'';field.placeholder=level===1?'建议 100—200 字，先写出你记得最清楚的那一刻。':'从几个关键词写起…';field.maxLength=lengths[level];
-  label.append(field);fields.append(label);return field
- });
- const checksBox=box('selfCheck',h3('写完，自己读一遍'));
- const inputs=checks.map((s,i)=>{
-  const label=el('label'),input=el('input');input.type='checkbox';input.checked=old?.checks?.[i]===true;label.append(input,el('span',s));checksBox.append(label);return input
- });
- const readState=()=>({lines:areas.map(f=>f.value),checks:inputs.map(x=>x.checked)});
- const update=saveIt=>{
-  const data=readState(),n=Array.from(data.lines.join('').replace(/\s+/g,'')).length;
-  counter.textContent=level===2?'提纲已写 '+data.lines.filter(x=>x.trim()).length+' / 3 处':n+' 字'+(level===1?(n<100?'　·　建议 100—200 字':n>200?'　·　试着删去一句重复的话':'　·　篇幅合适'):'');
-  if(saveIt)hint.textContent=put(key,n||data.checks.some(Boolean)?data:null)?n?'草稿已暂存在当前浏览器。':'写下自己的内容后再保存。':'浏览器无法暂存，请在关闭前复制文字。'
- };
- areas.forEach(f=>f.oninput=()=>update(true));inputs.forEach(f=>f.onchange=()=>update(true));update(false);
- const saved=box('saveFeedback');saved.setAttribute('role','status');
- const save=btn('存入我的素材库',()=>{
-  const lines=readState().lines.map(s=>s.trim());
-  if(lines.every(t=>!t)){hint.textContent='先写一点你自己的内容。';areas[0].focus();return}
-  const text=lines.map((s,i)=>s&&((level===2?['开头　','经过　','收束　'][i]:'')+s)).filter(Boolean).join('\n\n');
-  const ok=config.save({title:(target?prompt:'读《'+book.title+'》')+' · '+levels[level],text,task,sourceId:id,level,check:checks.join(' ')});
-  put(key,null);areas.forEach(a=>a.value='');inputs.forEach(a=>a.checked=false);update(false);
-  hint.textContent=ok?'已保存。换设备前请在素材库导出文本。':'当前仅在本页保留，请到素材库导出文本。';
-  saved.replaceChildren(btn('查看我的素材库 →',()=>{root.close();config.notes()}),...(level<2?[btn('继续下一项 →',()=>startTask(level+1))]:[]))
- },'go');
- 
- body.append(fields,counter,hint,checksBox,box('actions',save,btn('清空本项草稿',()=>{if((areas.some(x=>x.value)||inputs.some(x=>x.checked))&&!confirm('清空这项尚未存入素材库的练习？'))return;areas.forEach(a=>a.value='');inputs.forEach(a=>a.checked=false);update(true)})),saved)
+  body.append(switcher,eyebrow(level===2?'参考题目':'写作提示'),h2(prompt),txt(task),box('brief',h3('对照自己的作文看一看'),...checks.map(txt)));
 }
-window.ESSAY_WORKSHOP={open,resume};
+// Read earlier local drafts without migrating, deleting or recording any new input.
+function legacy(){
+ const out=[];
+ try{
+  for(const name of Object.keys(localStorage)){
+   if(!name.startsWith(storage))continue;
+   const key=name.slice(storage.length),[kind,k,n,topic]=key.split('.');
+   if(!['draft','thought'].includes(kind)||!A.essays.has(k))continue;
+   const record=read(key);
+   const text=kind==='thought'?record:record?.lines?.filter(Boolean).join('\n');
+   if(typeof text!=='string'||!text.trim())continue;
+   const detail=kind==='thought'?'读后想法':C[k].angles[topic]?.title||levels[n]||'旧版记录';
+   out.push({title:'《'+A.essays.get(k).title+'》 · '+detail,text});
+  }
+ }catch{/* Unavailable storage should not block the reading view. */}
+ return out
+}
+window.ESSAY_WORKSHOP={open,resume,legacy};
+
 })();
