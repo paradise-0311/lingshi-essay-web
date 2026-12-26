@@ -1,6 +1,6 @@
 {
   "name": "妙笔生花",
-  "version": "2.9.1",
+  "version": "3.0",
   "engine": "1.2",
   "date": "2026-12-26",
   "essays": 61,
@@ -35,5 +35,5 @@
     "highlightedExcerpts": 467,
     "wordParagraphLinks": 76
   },
-  "start": "word"
+  "start": "portal"
 }

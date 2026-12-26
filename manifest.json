@@ -1,25 +1,25 @@
 {
-  "version": "2.9.1",
+  "version": "3.0",
   "files": {
     "data/reading.js": {
       "bytes": 2288450,
       "sha256": "3e2597557ec71705c0457a4bbd9832fcea80d519a7e4e660b340d73116cece0a"
     },
-    "data/expressions.js": {
-      "bytes": 574849,
-      "sha256": "cdbca1edccb42a8d8f3838651da5dbeb2f2abb0e7e034ae6a5f3828659084eec"
+    "data/expressions-v3.js": {
+      "bytes": 612138,
+      "sha256": "8dccef3e1a42a5bb899b97a2cddfca96faaae3ea70882fc8b4977eefac295510"
     },
-    "src/start.js": {
-      "bytes": 105528,
-      "sha256": "b633481bbcabb48371a4368ff2cabcbbafd93baa8226d6af0442bd8f977252f8"
+    "src/start-v3.js": {
+      "bytes": 142812,
+      "sha256": "0de6fdd5278ce46cb042441aed137478978aca2ce464c843ee7995215faad7a0"
     },
     "src/book.svg": {
       "bytes": 396,
       "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
     },
     "index.html": {
-      "bytes": 81507,
-      "sha256": "23f4a56b62deb59d5eda2b0a93ac3de457a8564a6119d1aa0b6f139179999996"
+      "bytes": 28920,
+      "sha256": "b1874f429174d43b7e4738a3077a56294c1f9f0c33199087c091d5402705ccf1"
     }
   }
 }
