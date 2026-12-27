@@ -1,5 +1,5 @@
 {
-  "version": "3.2.1",
+  "version": "3.2.2",
   "files": {
     "data/v321/books/FW-0002.js": {
       "bytes": 22525,
@@ -317,9 +317,9 @@
       "bytes": 125568,
       "sha256": "a30d9bd47c61a13bf8fdf2e5dbe582e44825c14264fe73d0b331e6c049a1f438"
     },
-    "data/v321/express.js": {
-      "bytes": 58790,
-      "sha256": "28646a8fcedf860db4839cab8c3552fa94a54c90d2605d2522f243d245e41806"
+    "data/v322/express.js": {
+      "bytes": 60120,
+      "sha256": "5c8c7c4496502506de6ec08935686397ccee1cf75c5aa25d386e29f10bc25513"
     },
     "data/v321/word.js": {
       "bytes": 43885,
@@ -329,9 +329,9 @@
       "bytes": 33369,
       "sha256": "1fc186c02ea4328c290f2ccf70118bc17c1099b0eb687afbfbb852d8cc186047"
     },
-    "data/v321/writing.js": {
-      "bytes": 166371,
-      "sha256": "bf8d6ac67050462a84006c5c21415daa6955daf152b516663b91803dc61126cc"
+    "data/v322/writing.js": {
+      "bytes": 191489,
+      "sha256": "51bad3368473bd601f156ac635ed4ba65a3a0187880d80f6890acb1a019998b4"
     },
     "data/v321/oldclips.js": {
       "bytes": 33519,
@@ -390,8 +390,8 @@
       "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
     },
     "index.html": {
-      "bytes": 62366,
-      "sha256": "6f9239789e481805451b046054fe16b0d717f2321581c638448edf349c0addb5"
+      "bytes": 62415,
+      "sha256": "2803e28518deb88e649341e7b0a334c3e85bd926c57e8b184dd237c8011225ed"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "engine": "1.2",
   "date": "2026-12-27",
   "essays": 61,
@@ -35,11 +35,13 @@
     "highlightedExcerpts": 467,
     "wordParagraphLinks": 76,
     "writing": {
-      "materials": 9,
-      "stages": 29,
-      "sentences": 41,
-      "samples": 70,
-      "sourceScenes": 30,
+      "materials": 20,
+      "stages": 84,
+      "sentences": 96,
+      "samples": 150,
+      "sourceScenes": 44,
+      "wordScenes": 38,
+      "wordSamples": 49,
       "scenes": 119,
       "variants": 357
     }
