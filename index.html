@@ -235,7 +235,7 @@ html[data-pending] #mast{position:sticky;top:0;z-index:60}
 window.essayBoot=(()=>{
  'use strict';
  const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
- const urls={"FW-0002":"a1c32b5a0d82","FW-0003":"a1afceb81ea5","FW-0011":"bdfda826b477","FW-0015":"d3ffcf0ed849","FW-0027":"d7d173c27254","FW-0033":"b337d085f4a5","FW-0047":"d4c1eb7d4504","FW-0048":"9daf48d9a61e","FW-0049":"01b4db17ea4d","FW-0050":"0ca72b775d9b","FW-0058":"ec13eef73609","FW-0073":"639cb53da73b","FW-0074":"35d07c39dfef","FW-0075":"9c403831276c","FW-0076":"90730be1ff42","FW-0077":"01f28c6417f1","FW-0005":"aa5cfeea8a41","FW-0008":"9ecfd2a80669","FW-0012":"d128c5c86a7a","FW-0019":"b7c6c64644cb","FW-0020":"7c13cee46050","FW-0021":"5a184efd38c7","FW-0025":"0164e4790d3f","FW-0040":"414bf744d467","FW-0043":"b1d4fce5939c","FW-0060":"48151e9af8cd","FW-0061":"0e1794a5ffb1","FW-0079":"fcc9667f6b10","FW-0082":"03354022e3fc","FW-0032":"150e9b0b9ee8","FW-0087":"4aef7c5e3a74","FW-0089":"6235f735fd6d","FW-0093":"cecdc0f405fd","FW-0006":"66f8d8f4c9de","FW-0007":"8689e9b42667","FW-0010":"3ae33cafab4e","FW-0037":"d5beaef6e5df","FW-0062":"bf615ef9dbe4","FW-0063":"ad7a72f9bd3b","FW-0067":"53f9b848c6a9","FW-0068":"56d8b1975751","FW-0069":"3b4644076cdd","FW-0071":"17c491ff7126","FW-0095":"8b4d685ed01e","FW-0100":"70f5bdedaa8c","FW-0101":"a8dae5c2f2fb","FW-0102":"5565de576cff","FW-0103":"938571d400ff","FW-0013":"762a63c54cf1","FW-0072":"54056f809b79","FW-0105":"62754c200c2a","FW-0106":"2540060183a5","FW-0110":"e769bd3ef098","FW-0046":"d44335900489","FW-0051":"cd1c23e00b4c","FW-0052":"11df839f3b30","FW-0053":"1d367ebbe533","FW-0119":"2a235373e77f","FW-0121":"10d5de6fa0db","FW-0123":"57318f8af27f","FW-0124":"d6ef7c8116ee","shelf":"2151100a242b","studio":"b4c47f1955c6","materials":"7442675f3661","text":"1943c4684b44","search":"7e131a5574f8","engine":"010d559258e1","lessons":"57e10f5128ff","lessons1":"2d5a4cf910da","lessons2":"a533d2332076","lessons3":"89fe0f11a0a1","lessons4":"8a771d2b8767","lessons5":"1ddbefe8261f","lessons6":"22984fe9705d","lessons7":"f99530e7c06e","lessons8":"9301e131e2b7","lessons9":"67d9308a8f34","lessons10":"066e7a4b53c7","lessons11":"a30d9bd47c61","express":"7c2657945b0b","word":"a68f0765d6c8","terms":"1fc186c02ea4","sentence":"958f09d91259","related":"f85cedf7e62d","quote":"2b9635fb031a","group0":"a3c1323d5ba3","group1":"e981e8ded617","group2":"1b792162d10d","group3":"9e640c0c2500","group4":"ab97d83df44a","group5":"b8ec440e6397","group6":"cfa11fe4f2a8","group7":"18a85a8d5247","ui":"3e0c9b129996"},requests=new Map(),attempts={},misses=new Set();
+ const urls={"FW-0002":"a1c32b5a0d82","FW-0003":"a1afceb81ea5","FW-0011":"bdfda826b477","FW-0015":"d3ffcf0ed849","FW-0027":"d7d173c27254","FW-0033":"b337d085f4a5","FW-0047":"d4c1eb7d4504","FW-0048":"9daf48d9a61e","FW-0049":"01b4db17ea4d","FW-0050":"0ca72b775d9b","FW-0058":"ec13eef73609","FW-0073":"639cb53da73b","FW-0074":"35d07c39dfef","FW-0075":"9c403831276c","FW-0076":"90730be1ff42","FW-0077":"01f28c6417f1","FW-0005":"aa5cfeea8a41","FW-0008":"9ecfd2a80669","FW-0012":"d128c5c86a7a","FW-0019":"b7c6c64644cb","FW-0020":"7c13cee46050","FW-0021":"5a184efd38c7","FW-0025":"0164e4790d3f","FW-0040":"414bf744d467","FW-0043":"b1d4fce5939c","FW-0060":"48151e9af8cd","FW-0061":"0e1794a5ffb1","FW-0079":"fcc9667f6b10","FW-0082":"03354022e3fc","FW-0032":"150e9b0b9ee8","FW-0087":"4aef7c5e3a74","FW-0089":"6235f735fd6d","FW-0093":"cecdc0f405fd","FW-0006":"66f8d8f4c9de","FW-0007":"8689e9b42667","FW-0010":"3ae33cafab4e","FW-0037":"d5beaef6e5df","FW-0062":"bf615ef9dbe4","FW-0063":"ad7a72f9bd3b","FW-0067":"53f9b848c6a9","FW-0068":"56d8b1975751","FW-0069":"3b4644076cdd","FW-0071":"17c491ff7126","FW-0095":"8b4d685ed01e","FW-0100":"70f5bdedaa8c","FW-0101":"a8dae5c2f2fb","FW-0102":"5565de576cff","FW-0103":"938571d400ff","FW-0013":"762a63c54cf1","FW-0072":"54056f809b79","FW-0105":"62754c200c2a","FW-0106":"2540060183a5","FW-0110":"e769bd3ef098","FW-0046":"d44335900489","FW-0051":"cd1c23e00b4c","FW-0052":"11df839f3b30","FW-0053":"1d367ebbe533","FW-0119":"2a235373e77f","FW-0121":"10d5de6fa0db","FW-0123":"57318f8af27f","FW-0124":"d6ef7c8116ee","shelf":"2151100a242b","studio":"b4c47f1955c6","materials":"7442675f3661","text":"1943c4684b44","search":"7e131a5574f8","engine":"010d559258e1","lessons":"57e10f5128ff","lessons1":"2d5a4cf910da","lessons2":"a533d2332076","lessons3":"89fe0f11a0a1","lessons4":"8a771d2b8767","lessons5":"1ddbefe8261f","lessons6":"22984fe9705d","lessons7":"f99530e7c06e","lessons8":"9301e131e2b7","lessons9":"67d9308a8f34","lessons10":"066e7a4b53c7","lessons11":"a30d9bd47c61","express":"28646a8fcedf","word":"a68f0765d6c8","terms":"1fc186c02ea4","writing":"bf8d6ac67050","oldclips":"8fd4fd9390fe","sentence":"958f09d91259","related":"f85cedf7e62d","quote":"2b9635fb031a","group0":"a3c1323d5ba3","group1":"e981e8ded617","group2":"1b792162d10d","group3":"9e640c0c2500","group4":"ab97d83df44a","group5":"b8ec440e6397","group6":"cfa11fe4f2a8","group7":"18a85a8d5247","ui":"09ab22e10f97"},requests=new Map(),attempts={},misses=new Set();
  const dialog=$('readingWait'),msg=$('waitMessage'),retry=$('retryWait'),cancel=$('cancelWait');
  const field=$('quickText'),toggle=$('enterPrompt'),form=$('quickAsk');
  let seq=0,target=null,controller=null,quickBusy=false;
@@ -270,7 +270,7 @@ window.essayBoot=(()=>{
   if(loaded(k))return Promise.resolve(true);
   const active=requests.get(k);
   if(active)return active.promise;
-  const file=k==='ui'?'src/start-v311.js':'data/v311/'+(isBook(k)?'books/':'')+k+'.js';
+  const file=k==='ui'?'src/start-v321.js':'data/v321/'+(isBook(k)?'books/':'')+k+'.js';
   const url=file+'?v='+urls[k]+(attempts[k]?'&retry='+Date.now():'');
   attempts[k]=true;
   const el=document.createElement('script');
@@ -360,7 +360,7 @@ window.essayBoot=(()=>{
   dialog.classList.toggle('failed',!!again);
   if(!dialog.hasAttribute('open')){
    // Only stack a modal when the initiating control is itself inside a native dialog.
-   if(document.querySelector('dialog[open]')&&dialog.showModal){
+   if((document.querySelector('dialog[open]')||$('writingHost')?.shadowRoot?.querySelector('dialog[open]'))&&dialog.showModal){
     dialog.classList.add('compact');dialog.showModal();
    }else{
     dialog.classList.remove('compact');
@@ -381,7 +381,9 @@ window.essayBoot=(()=>{
   for(const key of saved){
    if(typeof key!=='string')continue;
    keys.add('express');
-   if(key.startsWith('word.')){
+   if(key.startsWith('writing.m.'))keys.add('oldclips');
+   else if(key.startsWith('writing.'))keys.add('writing');
+   else if(key.startsWith('word.')){
     const c=cats[Number(key.split('.')[1])];
     if(c!=null){keys.add('word');keys.add('group'+c)}
    }else{
@@ -409,7 +411,7 @@ window.essayBoot=(()=>{
   if(dest==='notes')return noteKeys();
   if(['word','sentence','quote','express'].includes(dest)){
    const tab=dest==='express'?controller?.tab?.()||'word':dest;
-   return ['ui','express',tab];
+   return ['ui','express',tab==='sentence'?'writing':tab];
   }
   const keys=['ui','shelf'],book=[opts.book,opts.params?.get('study'),opts.params?.get('id')].find(isBook);
   if(isBook(book))keys.push('studio',book);
