@@ -1,6 +1,6 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.3",
+  "version": "3.2.4",
   "engine": "1.2",
   "date": "2026-12-28",
   "essays": 61,
@@ -22,31 +22,35 @@
     "stories": 61,
     "expressionCategories": 8,
     "basicWords": 100,
-    "wordContexts": 355,
-    "wordChoices": 718,
-    "sentenceExamples": 126,
-    "examplesWithSources": 540,
-    "primary": 281,
+    "wordContexts": 368,
+    "wordChoices": 731,
+    "sentenceExamples": 143,
+    "examplesWithSources": 552,
+    "primary": 293,
     "extended": 148,
     "transfer": 111,
-    "contextsWithReadings": 231,
+    "contextsWithReadings": 244,
     "wordGroupsWithReadings": 99,
     "wordComparisons": 30,
-    "highlightedExcerpts": 540,
+    "highlightedExcerpts": 552,
     "wordParagraphLinks": 72,
     "writing": {
       "materials": 20,
-      "stages": 83,
-      "sentences": 94,
-      "samples": 144,
-      "sourceScenes": 44,
+      "stages": 86,
+      "sentences": 97,
+      "samples": 147,
+      "sourceScenes": 47,
       "wordScenes": 37,
       "wordSamples": 48,
-      "scenes": 126,
-      "variants": 347
+      "scenes": 143,
+      "variants": 364
     },
-    "featuredWords": 64,
-    "featuredOriginals": 8
+    "featuredWords": 77,
+    "featuredOriginals": 25,
+    "idioms": {
+      "words": 13,
+      "sentences": 17
+    }
   },
   "start": "portal"
 }
