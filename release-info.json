@@ -1,6 +1,6 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.4",
+  "version": "3.2.5",
   "engine": "1.2",
   "date": "2026-12-28",
   "essays": 61,
@@ -10,11 +10,11 @@
   "manifest": "manifest.json",
   "expression": {
     "words": 100,
-    "scenes": 118,
-    "examples": 157,
-    "pairs": 38,
+    "scenes": 114,
+    "examples": 151,
+    "pairs": 36,
     "excerpts": 467,
-    "linkedExamples": 136
+    "linkedExamples": 131
   },
   "browse": {
     "materialCategories": 7,
@@ -22,34 +22,34 @@
     "stories": 61,
     "expressionCategories": 8,
     "basicWords": 100,
-    "wordContexts": 368,
-    "wordChoices": 731,
-    "sentenceExamples": 143,
-    "examplesWithSources": 552,
-    "primary": 293,
+    "wordContexts": 376,
+    "wordChoices": 723,
+    "sentenceExamples": 164,
+    "examplesWithSources": 564,
+    "primary": 305,
     "extended": 148,
     "transfer": 111,
-    "contextsWithReadings": 244,
+    "contextsWithReadings": 253,
     "wordGroupsWithReadings": 99,
-    "wordComparisons": 30,
-    "highlightedExcerpts": 552,
-    "wordParagraphLinks": 72,
+    "wordComparisons": 28,
+    "highlightedExcerpts": 564,
+    "wordParagraphLinks": 69,
     "writing": {
       "materials": 20,
-      "stages": 86,
-      "sentences": 97,
-      "samples": 147,
-      "sourceScenes": 47,
+      "stages": 83,
+      "sentences": 94,
+      "samples": 143,
+      "sourceScenes": 44,
       "wordScenes": 37,
-      "wordSamples": 48,
-      "scenes": 143,
-      "variants": 364
+      "wordSamples": 47,
+      "scenes": 164,
+      "variants": 373
     },
-    "featuredWords": 77,
-    "featuredOriginals": 25,
+    "featuredWords": 89,
+    "featuredOriginals": 46,
     "idioms": {
-      "words": 13,
-      "sentences": 17
+      "words": 25,
+      "sentences": 38
     }
   },
   "start": "portal"
