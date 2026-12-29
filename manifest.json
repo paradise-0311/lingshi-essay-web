@@ -1,5 +1,5 @@
 {
-  "version": "3.2.6",
+  "version": "3.2.7",
   "files": {
     "data/v321/books/FW-0002.js": {
       "bytes": 22525,
@@ -331,11 +331,11 @@
     },
     "index.html": {
       "bytes": 63086,
-      "sha256": "93188f01e72d828227690b2462c8d09f7c6594b6b42c90ee0b3862423ef74db8"
+      "sha256": "f55accd9f0b25a66d23b53d22b6071db67987a26698dd2ccf3e594d439928fc7"
     },
     "data/v325/express.js": {
-      "bytes": 65334,
-      "sha256": "4bb88bdefee70557bbc8ed9826d22328a67ed87581b9bd7c931d4e228eeb4a1e"
+      "bytes": 65662,
+      "sha256": "d3084c9d850c6e7952ad0531b4d83826f17191867034bbf4d2858f909220c2f4"
     },
     "data/v325/group0.js": {
       "bytes": 120358,
@@ -346,52 +346,52 @@
       "sha256": "d4252d8cce8bcb7777fcb042cd95cf8859c70132b95622acb00fe1902caeaad7"
     },
     "data/v325/group2.js": {
-      "bytes": 32021,
-      "sha256": "2905b7cc0adefc188e2e1821c79593a06f0a136845a991a3f459653ce3ee0741"
+      "bytes": 31772,
+      "sha256": "7d5bccfdcd065c724b2c6691b45712b2a14c78865660db3f8a4954fef4fda97f"
     },
     "data/v325/group3.js": {
       "bytes": 37320,
       "sha256": "0001dfc370cf32c63c7f52e6dc00f4f86264bbca754956e313bce0f87701f9c9"
     },
     "data/v325/group4.js": {
-      "bytes": 46153,
-      "sha256": "24214e0a60db1e5983cf683f10354c161856ac9205cedc13c83c58f4e06f6b66"
+      "bytes": 45898,
+      "sha256": "be185db056b5be849d60716a016a6808aed56eb2bec4b864af2f0fb92d3ffcbe"
     },
     "data/v325/group5.js": {
-      "bytes": 54925,
-      "sha256": "0f3d15cfc1779607c9f6c3393d508f6e91cf64e795c0a72e0645d1b28b411ae5"
+      "bytes": 54235,
+      "sha256": "c60c6c979216ad5e4cb42b5fbb7603684e01356623e7792a56047be385de99e8"
     },
     "data/v325/group6.js": {
-      "bytes": 49208,
-      "sha256": "d2f4bb522ba856ce4c48daa521f821005cdaac400a06daa9bd88a32ebf3a2e49"
+      "bytes": 48964,
+      "sha256": "9f8cff903e16e2326192a30991313b7358b67bd754ce6b9b5fac147ffb7de554"
     },
     "data/v325/group7.js": {
       "bytes": 55180,
       "sha256": "73a14a72d1ac4cf5b8a8ee5dc62e31b2dda86c99d9e8a05fec0688d0dbd3b0bd"
     },
     "data/v325/oldclips.js": {
-      "bytes": 32903,
-      "sha256": "0f4dd6845a63f7e96258b926ade22a3779eea5b20a9a50db871d15985610cf67"
+      "bytes": 32619,
+      "sha256": "f1e2358ba65ac5744f43515c229cf82a01cbfd70636e725d34f55bac8d6ef701"
     },
     "data/v325/quote.js": {
-      "bytes": 227447,
-      "sha256": "d3346556c5619f7c44fc6ef66461702de1e641e174c2c87243d1c495d244970d"
+      "bytes": 238167,
+      "sha256": "bfdb314ebd74ceb12fc89061dd1359f735c36b6ea2382b299db7cc2b3238c4a8"
     },
     "data/v325/sentence.js": {
-      "bytes": 86464,
-      "sha256": "a898bce4301bacfc6a565947617b0cd42989ca703fc279d015e1b0f1ade51e6a"
+      "bytes": 86015,
+      "sha256": "59e3b5f6cafb885bc7db59fcd0582eb9e13176fe44ad339110b6d24aaaacf044"
     },
     "data/v325/terms.js": {
-      "bytes": 51906,
-      "sha256": "dbc7372fb9191ea0081fd7839956dca5f4de2d854f1b3ca63b921753b47b8ccc"
+      "bytes": 54775,
+      "sha256": "fc1ce373537871eeaf083f7c0d4bf0d80bcd58698909d6643ea13f609f5a4d0e"
     },
     "data/v325/word.js": {
-      "bytes": 55673,
-      "sha256": "9b3ac388defb3d95f4836b4fd7d18dac2dec082d77a149f35c974d2d83b9fc25"
+      "bytes": 57911,
+      "sha256": "eca46ba90eb52ee343416bf4cfe5f61d20ecfdf5e78a0fa4188d8b256c30171c"
     },
     "data/v325/writing.js": {
-      "bytes": 236885,
-      "sha256": "d2feda70053f8127e42d2dd78a3276fe182564109102edd3abc872b263b13806"
+      "bytes": 251120,
+      "sha256": "c6d9774fa72ff628f2efc1367e7bf8035f98ff7cdc705f793c391f22f5cdbb13"
     }
   }
 }
