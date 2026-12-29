@@ -1,5 +1,5 @@
 {
-  "version": "3.2.8",
+  "version": "3.2.9",
   "files": {
     "data/v321/books/FW-0002.js": {
       "bytes": 22525,
@@ -325,13 +325,9 @@
       "bytes": 139549,
       "sha256": "09ab22e10f9737dfe908faf004dfa161e8d5f77e36e92be844d5bb5788e4de62"
     },
-    "src/book.svg": {
-      "bytes": 396,
-      "sha256": "cadc41d4df24a9dd7d0a179bb225d80a1ebe83abd1ab52c532f76bb69768e9ac"
-    },
     "index.html": {
-      "bytes": 63086,
-      "sha256": "803877d26e6b05ae7263aaec4e61c8c69d9b1621ce25546c20e79846b63ca10d"
+      "bytes": 63447,
+      "sha256": "b5bb29afbeb968cf7a1028294be87760f689c115e99d59ca2b5fe20196375f47"
     },
     "data/v325/express.js": {
       "bytes": 66364,
@@ -392,6 +388,34 @@
     "data/v325/writing.js": {
       "bytes": 272148,
       "sha256": "8ad40cbad6643234a4d8b99a21770dc11f6ee36c4e0292079f292d152895e368"
+    },
+    "src/favicon-32.png": {
+      "bytes": 931,
+      "sha256": "7a47f850d891e4427204b64c115815d5ab654c01cab96c078f1990f9f2da9e5f"
+    },
+    "src/favicon.svg": {
+      "bytes": 791,
+      "sha256": "760523c33afe1fb5d892fdfd7aa5489f088b307069ee5a37101537bf8d500944"
+    },
+    "src/apple-touch-icon.png": {
+      "bytes": 3326,
+      "sha256": "1f383b54eee1c4870422e6a47cf28f4167fe6f21a8e74282c1e29b93135fafd7"
+    },
+    "src/icon-192.png": {
+      "bytes": 4994,
+      "sha256": "aa0f5e686b9ea950fe92d56938ec603eb0e89dacc5e9982845176e02f222b904"
+    },
+    "src/icon-512.png": {
+      "bytes": 14804,
+      "sha256": "154c7c9c9856600c4c86d549f3c9b5ac33b56692744d5ac751d0ee6b9762cc40"
+    },
+    "src/miaobi.svg": {
+      "bytes": 801,
+      "sha256": "da31df78fae347f2d8d6b09ed6c8db28b9663212cc292b53fdc01af8db652570"
+    },
+    "site.webmanifest": {
+      "bytes": 339,
+      "sha256": "e40a5a98884e2d765aa4546856d0fbf09f1c69d00a299b4e0cd0741b3c483577"
     }
   }
 }

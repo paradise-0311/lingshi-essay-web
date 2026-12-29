@@ -10,7 +10,10 @@
 <meta property="og:title" content="妙笔生花 · 领世文学">
 <meta property="og:description" content="审题选材、表达升级、范文精读和我的素材库。">
 <meta property="og:type" content="website">
-<link rel="icon" href="src/book.svg?v=cadc41d4df24">
+<link rel="icon" type="image/png" sizes="32x32" href="src/favicon-32.png?v=7a47f850d891">
+<link rel="icon" type="image/svg+xml" sizes="any" href="src/favicon.svg?v=760523c33afe">
+<link rel="apple-touch-icon" sizes="180x180" href="src/apple-touch-icon.png?v=1f383b54eee1">
+<link rel="manifest" href="site.webmanifest?v=e40a5a98884e">
 <style id="entryCss">/* Homepage controls stay stable before and after the learning styles are installed. */
 :root{--portal-paper:#f8f8f3;--portal-card:#fffefa;--portal-ink:#203735;--jade:#116553;--portal-line:#d5dfd5;--portal-title:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;--portal-ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;--safe:env(safe-area-inset-bottom,0px);--edge:max(17px,env(safe-area-inset-left),env(safe-area-inset-right))}
 *{box-sizing:border-box}
@@ -25,6 +28,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--portal-paper);
 #mast .head,#mast nav,#mast .brand,#mast .saves,#mast nav button,#portal .entryTitle,#portal .entryList button,#portal .featured,#portal .primary,#portal .seeAll{display:flex;align-items:center}
 #mast .head{width:min(1140px,100% - 60px);min-height:68px;margin:auto;gap:clamp(18px,4vw,54px);flex-wrap:nowrap;justify-content:space-between}
 #mast .brand{gap:8px;color:#10584c;letter-spacing:.06em;font:700 23px/1.4 var(--portal-title);padding:0;white-space:nowrap}
+#mast .brand img{display:block;flex:none;width:28px;height:28px}
 #mast .brand span{display:block;padding-left:12px;margin-left:4px;border-left:1px solid var(--portal-line);font:14px/1.25 var(--portal-ui);letter-spacing:0;color:#536760}
 #mast .saves{color:var(--jade);margin-left:auto;white-space:nowrap}
 #mast .saves[aria-pressed=true]{font-weight:700}
@@ -197,7 +201,7 @@ html[data-pending] #mast{position:sticky;top:0;z-index:60}
 <symbol id="entry-leaf" viewBox="0 0 24 24"><path d="M5 18C-1 4 16 7 21 2c1 14-5 21-16 16Zm-2 4q4-8 12-12"/></symbol>
 </svg>
 <header id="mast"><div class="wrap head">
-<a class="brand" href="./index.html" data-view="portal" aria-label="妙笔生花，返回首页"><svg aria-hidden="true"><use href="#entry-book"/></svg>妙笔生花<span>领世文学</span></a>
+<a class="brand" href="./index.html" data-view="portal" aria-label="妙笔生花，返回首页"><img src="src/miaobi.svg?v=da31df78fae3" width="28" height="28" alt="">妙笔生花<span>领世文学</span></a>
 <nav aria-label="主导航">
 <button id="modePortal" data-view="portal" aria-pressed="true" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10l9-8 9 8v11h-7v-7h-4v7H3z"/></svg>首页</button>
 <button id="modeMatch" data-view="home" aria-pressed="false"><svg aria-hidden="true"><use href="#entry-pen"/></svg>审题选材</button>

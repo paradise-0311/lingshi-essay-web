@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="icon-title" viewBox="0 0 256 256" width="32" height="32">
+  <title id="icon-title">妙笔生花 · 落笔成花</title>
+  <rect x="0" y="0" width="256" height="256" rx="57" fill="#116553"/>
+  <path fill="#FFFEFA" d="M93 108L169 32A18.38 18.38 0 0 1 195 58L119 134Z"/>
+  <path fill="#FFFEFA" d="M82 119L108 145C98 174 73 169 36 170C55 157 45 129 82 119Z"/>
+  <path fill="#FFFEFA" d="M50 183C42 196 134 196 168 152L174 160C144 228 20 233 27 201C29 193 41 185 50 183Z"/>
+  <path fill="#F6BD71" d="M175 118.48A17.06 17.06 0 1 1 208.25 123.75A17.06 17.06 0 1 1 213.52 157A17.06 17.06 0 1 1 183.52 172.29A17.06 17.06 0 1 1 159.71 148.48A17.06 17.06 0 1 1 175 118.48Z"/>
+  <circle fill="#116553" cx="188" cy="144" r="10"/>
+</svg>
