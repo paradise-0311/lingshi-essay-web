@@ -63,6 +63,7 @@ for(const group of endGroups){
  function mount(host,{favorite}){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=markup;
+ const alignedStyle=document.createElement('style');alignedStyle.textContent="/* 句子升级的三个电脑入口共用对照表。窄屏继续使用站内原位展开。 */\n@media (min-width:861px) {\n #sentences:not(.noResults) .workspace{display:block}\n #side #list:has(.topicJumps){max-height:calc(100dvh - 42px);scrollbar-gutter:auto;padding-right:14px}\n #list:has(.topicJumps) :is([data-category],[data-material])[aria-pressed=true]:after{transform:rotate(135deg);margin-top:-5px}\n #list .topicJumps{margin-left:10px;padding:0 0 0 6px;border-inline-start:1px solid var(--line)}\n #side #list .topicJumps button{position:relative;min-height:44px;justify-content:flex-start;width:100%;padding:6px 8px 6px 12px;line-height:1.5;color:var(--note);font-size:14px;font-weight:450}\n #side #list .topicJumps button[aria-current]{background:var(--pale);color:var(--green);font-weight:650}\n #side #list .topicJumps button[aria-current]:before{content:\"\";position:absolute;left:-10px;top:calc(50% - 3px);width:7px;height:7px;border-radius:50%;background:var(--green)}\n #side #list .topicJumps button:hover{background:var(--tint);color:var(--green)}\n @media(max-width:1080px){\n #side #list:has(.topicJumps){padding-right:6px}\n #list .topicJumps{margin-left:4px}\n #side #list .topicJumps button{padding-inline:6px}\n }\n #sentences .workspace>#detail{display:none}\n #sentences #stageArea{--pair-cols:minmax(0,35fr) minmax(0,65fr);--cell:clamp(16px,1.75vw,26px);isolation:isolate}\n #sentences .pairHead,#sentences .pairLine{display:grid;grid-template-columns:var(--pair-cols)}\n #sentences .pairHead{position:sticky;top:0;z-index:2;align-items:center;color:var(--accent);background:#e6efe8;box-shadow:0 1px 0 var(--line);font:600 15px/1.6 var(--font);letter-spacing:.04em}\n .pairHead>span{padding:13px var(--cell)}\n .pairHead>span+span{border-inline-start:1px solid #c8d9ce}\n #sentences .pairLine{scroll-margin-top:58px}\n #sentences .pairLine>div{min-width:0}\n .pairBase{background:rgba(240,244,237,.43);padding:20px var(--cell) 16px;display:flex;align-items:start;flex-direction:column;gap:9px}\n .pairLine:last-child .pairBase{border-bottom-left-radius:inherit}\n .pairBase h3{font:600 16px/1.6 var(--font);color:var(--green);margin:0}\n .pairBase p{color:#405650;font:400 18px/1.7 var(--book);margin:0;line-break:strict;text-wrap:pretty;overflow-wrap:anywhere}\n .pairResult{border-inline-start:1px solid var(--line)}\n .pairResult .upgradeBlock{padding:16px var(--cell) 10px}\n .pairResult .upgradeTitle{display:none}\n .pairLine .pairResult .modelText{margin:0;font:600 var(--example-size)/1.8 var(--book);color:var(--ink);line-break:strict;text-wrap:pretty}\n .pairResult .actions.clipTools{margin:6px 0 0;display:flex;align-items:center;gap:4px 8px;padding:0;border:0}\n .pairLine .pairResult .methodOptions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}\n .pairLine .pairBase:has(+ .pairResult .methodOptions) h3{display:flex;align-items:center;min-height:40px}\n .pairLine .pairBase:has(+ .pairResult .methodOptions):not(:has(h3)){padding-top:71px}\n .pairLine .pairResult .methodOptions button{white-space:nowrap}\n #sentences .pairLine .endBack{font-size:14px;padding:6px 0;margin:0;text-align:left}\n .pairLine .endRelated{margin-right:auto;padding-top:0}\n .pairLine .endRelated button{padding:5px 0;line-height:1.45}\n .pairLine .endRelated button:hover,.pairLine .endBack:hover{text-decoration:underline;text-underline-offset:4px}\n .pairLine .lineNote{display:block;margin-top:4px;color:var(--note);font:500 14px/1.5 var(--font)}\n .pairLine .pairBase .plainLine{width:100%}\n #sentences #stageArea>.relatedHeading{scroll-margin-top:56px}\n .pairLine .pairBase .plainLine,.pairLine .modelText{overflow-wrap:anywhere}\n #side #list:has(.topicJumps) button[data-material]{scroll-margin-block:10px}\n .pairLine .methodOptions button{padding:6px 11px;min-height:44px;line-height:1.5;font-size:14px}\n .pairLine .methodOptions button[aria-pressed=false]{background:var(--wash);color:var(--tone)}\n .pairLine .keepPhrase>.phrase{white-space:nowrap}\n .pairLine .keepPhrase{text-wrap:balance}\n .pairLine .modelText mark:empty{display:none}\n .pairLine:focus-visible{outline:2px solid var(--green);outline-offset:-2px}\n .pairLine .actions.clipTools .copy,.pairLine .actions.clipTools .saveExample{color:var(--tone);font-size:14px;font-weight:500;min-height:44px}\n .pairLine .actions.clipTools .saveExample[aria-pressed=false]{background:transparent}\n .pairLine .actions.clipTools .saveExample[aria-pressed=true]{color:var(--tone);background:var(--wash)}\n .pairLine button{scroll-margin-block:58px 16px}\n .pairLine button:focus-visible{outline:2px solid var(--tone);outline-offset:2px}\n .pairLine:focus-within .pairBase{background:#eaf3eb}\n @media(hover:hover){\n .pairLine:hover .pairBase{background:#edf5ee}\n .pairLine .actions.clipTools .saveExample[aria-pressed=false]:hover,\n .pairLine .pairResult .methodOptions button[aria-pressed=false]:hover{background:var(--wash);color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}\n }\n @container upgrade (max-width:458px){\n  .pairLine .pairResult .methodOptions{gap:6px}\n  .pairLine .methodOptions button{padding-inline:8px}\n  .pairLine .actions.clipTools{gap:6px 3px}\n  .pairLine .pairResult .methodOptions:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}\n }\n @container upgrade (max-width:370px){\n  .pairLine .endRelated{flex-basis:100%;justify-content:flex-start}\n }\n}";root.append(alignedStyle);
  // 直接复用学生站的目录、搜索框、写法与收藏样式，局部规则仅负责句子排版。
  const shared=document.getElementById('essayCatalogCss').cloneNode(true);
  shared.removeAttribute('id');
@@ -201,6 +202,197 @@ const areasBar=document.createElement('div');
 areasBar.className='endAreas';areasBar.hidden=true;
 areasBar.setAttribute('role','group');areasBar.setAttribute('aria-label','立意分类');
 $('pageTitle').parentElement.before(areasBar);
+
+// 宽屏每个原句独立切换。目录、查找结果、写法顺序和收藏编号与窄屏共用。
+const pairVersions=new Map(), pairLinks=new Map();
+let pairData=new Map();
+let watchPairs;
+function showOutline(items){
+ const list=$('list');
+ if(rows.length<2||list.querySelectorAll('button').length===0)return;
+ const seen=new Set(),nav=document.createElement('div');
+ nav.className='topicJumps';
+ for(const r of items){
+   if(!r.topicId||!r.focus||seen.has(r.topicId))continue;
+   seen.add(r.topicId);
+   const jump=document.createElement('button');
+   jump.type='button';jump.dataset.jump=r.topicId;jump.textContent=r.focus;
+   nav.append(jump);
+ }
+ if(nav.children.length<2)return;
+ list.querySelector('[aria-pressed=true]')?.after(nav);
+ const lines=Array.from($('stageArea').querySelectorAll('[data-pair][data-focus]'));
+ let destination=null;
+ const update=()=>{
+   if(!nav.isConnected||host.hidden||!nav.getClientRects().length)return;
+   const pos=lines.find(n=>n.getBoundingClientRect().bottom>74);
+   const atBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+   if(!atBottom)destination=null;
+   const chosen=destination||pos?.dataset.focus;
+   for(const el of nav.children){
+     if(el.dataset.jump===chosen)el.setAttribute('aria-current','location');
+     else el.removeAttribute('aria-current');
+   }
+ };
+ if(!('IntersectionObserver' in window))return;
+ watchPairs=new IntersectionObserver(update,{rootMargin:'-74px 0px 0px 0px'});
+ for(const n of lines)watchPairs.observe(n);
+ nav.addEventListener('click',ev=>{
+  const jump=ev.target.closest('[data-jump]');
+  if(!jump)return;
+  const target=lines.find(n=>n.dataset.focus===jump.dataset.jump);
+  target.setAttribute('tabindex','-1');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+  destination=jump.dataset.jump;
+  update();
+ });
+ update();
+}
+
+// 恰好两行时优先在标点处换行。只包裹文字，复制内容和收藏数据不变。
+const phraseObserver=typeof ResizeObserver!=='function'?null:new ResizeObserver(entries=>{
+ for(const {target,contentRect} of entries){
+  if(!target.isConnected)continue;
+  const size=parseFloat(getComputedStyle(target).fontSize);
+  const max=Number(target.dataset.phraseSize);
+  target.classList.toggle('keepPhrase',max*size<=contentRect.width);
+ }
+});
+function groupClauses(el){
+ if(!phraseObserver||el.querySelector('.lineNote,.phrase'))return;
+ const raw=el.textContent;
+ const marks=[...raw.matchAll(/[，、。！？；：](?:”|’)?/gu)].map(m=>m.index+m[0].length)
+  .filter(i=>i>=raw.length*0.28&&i<=raw.length*0.72);
+ if(!marks.length)return;
+ const cut=marks.sort((a,b)=>Math.abs(raw.length-2*a)-Math.abs(raw.length-2*b))[0];
+ el.dataset.phraseSize=Math.max(cut,raw.length-cut);
+ // 用原有节点分段，保留高亮的文字和样式。
+ const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+ let n=walker.nextNode(),pos=cut;
+ while(n&&pos>n.length){pos-=n.length;n=walker.nextNode()}
+ if(!n)return;
+ const range=document.createRange();
+ range.selectNodeContents(el);
+ range.setEnd(n,pos);
+ const left=document.createElement('span'),right=document.createElement('span');
+ left.className=right.className='phrase';
+ left.append(range.extractContents());
+ right.append(...el.childNodes);
+ el.append(left,right);
+ phraseObserver.observe(el);
+}
+
+function versionFor(r){
+ const i=pairVersions.get(idOf(r));
+ const versions=r.ending?r.picks:options(r);
+ return versions[i]?i:initialVersion(r);
+}
+function asComparison(r,heading,topicId){
+ const id=idOf(r);
+ const related=!byMaterial()&&!r.ending&&endings.scenes[r.key];
+ const link=related?splitEndings(closingRows('',related))[0]:null;
+ return {r,id,focus:heading,topicId,link};
+}
+function pairHTML(pair){
+ const {r,id,focus,link}=pair;
+ const linked=!!link&&pairLinks.has(id);
+ const item=linked?link:r;
+ const i=linked?pairLinks.get(id):versionFor(item);
+ const methods=item.ending?item.picks.map((_,k)=>({method:'表达'+('一二三四五六'[k]||String(k+1))})):options(item);
+ const choice=item.ending?item.picks[i]:methods[i];
+ const model=item.ending?choice.line:choice.model;
+ const reference=item.ending?endRef(choice):refs.get(choice);
+ const example=upgrade({model,reference,methods,index:i,count:methods.length,endId:item.ending?choice.id:undefined});
+ const plain=item.text??item.original;
+ const idiom=choice.direct?.idiom;
+ const title=idiom&&byMaterial()?'描写情境':focus;
+ const back=linked?'<button type="button" class="endBack" data-end-back>← 返回原句</button>':'';
+ const heading=back||(title?'<h3>'+esc(title)+'</h3>':'');
+ const note=idiom&&['成语','成语原句','名篇补选'].includes(state.q)?'<span class="lineNote">'+esc(idiom)+'</span>':'';
+ const more=link&&!linked?'<div class="endRelated"><button type="button" data-related-end="'+esc(link.id)+'">用在结尾 · '+esc(link.focus)+'　→</button></div>':'';
+ return '<div class="pairBase">'+heading+'<p class="plainLine">'+esc(plain)+note+'</p></div>'+
+   '<div class="pairResult" aria-live="polite">'+example.replace('<span class="copyNotice',more+'<span class="copyNotice')+'</div>';
+}
+function preparePair(scope){
+ for(const el of scope.querySelectorAll('.modelText,.pairBase p'))groupClauses(el);
+ attachSaves(scope);
+}
+function renderPairs(stages){
+ const area=$('stageArea');
+ detail.replaceChildren();
+ area.setAttribute('aria-label','原表达与升级表达对照');
+ const stageIndex=new Map();
+ stages?.forEach((stage,k)=>stage.lines.forEach(r=>stageIndex.set(r,{title:stage.title,key:'stage-'+k})));
+ const items=rows.map(r=>{
+   if(r.ending)return asComparison(r,r.focus,r.topicId);
+   if(byMaterial()){
+     const part=stageIndex.get(r);
+     return asComparison(r,part.title,part.key);
+   }
+   // 选中单个描写类别后页题已有类名。全部情境中相邻同类只标一次。
+   const heading=r.variants[0].direct?.idiom?'描写情境':r.category;
+   return asComparison(r,heading,'scene-'+heading);
+ });
+ pairData=new Map(items.map(item=>[item.id,item]));
+ const showEndings=!endingMode()&&items.some(p=>!p.r.ending);
+ const header='<div class="pairHead"><span>原表达</span><span>升级表达</span></div>';
+ area.innerHTML=header+items.map((pair,k)=>{
+   const prev=items[k-1];
+   const split=showEndings&&pair.r.ending&&!prev?.r.ending;
+   const divider=split?'<h2 class="relatedHeading">'+(state.q?'相关结尾':'这篇作文怎么收尾')+'</h2>':'';
+   const marker=pair.topicId?' data-focus="'+esc(pair.topicId)+'"':'';
+   const label=(pair.focus?pair.focus+' · ':'')+(pair.r.text??pair.r.original);
+   if(pair.topicId&&(prev?.topicId===pair.topicId||(!pair.r.ending&&!byMaterial()&&pair.focus===state.category)))pair.focus='';
+   return divider+'<section class="pairLine" role="group" aria-label="'+esc(label)+'" data-pair="'+esc(pair.id)+'"'+marker+'>'+pairHTML(pair)+'</section>';
+ }).join('');
+ preparePair(area);
+ if(endingMode()||byMaterial()){
+   showOutline(items);
+   revealSelected();
+ }
+}
+function refreshPair(el,pair,target){
+ const pos=el.getBoundingClientRect().top;
+ for(const elText of el.querySelectorAll('[data-phrase-size]'))phraseObserver?.unobserve(elText);
+ el.innerHTML=pairHTML(pair);
+ preparePair(el);
+ if(!target)return;
+ const next=el.querySelector(target);
+ if(!next)return;
+ next.focus({preventScroll:true});
+ const rect=next.getBoundingClientRect();
+ if(rect.top<52||rect.bottom>innerHeight-8)next.scrollIntoView({block:'nearest'});
+ else if(pos>=52&&el.getBoundingClientRect().top<52)el.scrollIntoView({block:'start'});
+}
+$('stageArea').addEventListener('click',event=>{
+ const el=event.target.closest('.pairLine'),btn=event.target.closest('button');
+ if(!el||!btn)return;
+ const pair=pairData.get(el.dataset.pair);
+ if(!pair)return;
+ const {id,r,link}=pair;
+ state.selected=r;
+ state.method=versionFor(r);
+ state.linked=pairLinks.has(id);
+ state.linkedMethod=pairLinks.get(id);
+ if(btn.hasAttribute('data-copy')){copy(btn);return}
+ if(btn.hasAttribute('data-related-end')&&link){
+   state.linked=true;state.linkedMethod=link.preferred;
+   pairLinks.set(id,link.preferred);
+   refreshPair(el,pair,'[data-end-back]');return;
+ }
+ if(btn.hasAttribute('data-end-back')){
+   state.linked=false;delete state.linkedMethod;
+   pairLinks.delete(id);
+   refreshPair(el,pair,'[data-related-end]');return;
+ }
+ if(!btn.hasAttribute('data-method')||btn.getAttribute('aria-pressed')==='true')return;
+ const i=Number(btn.dataset.method);
+ if(state.linked){state.linkedMethod=i;pairLinks.set(id,i)}
+ else{state.method=i;pairVersions.set(id,i)}
+ refreshPair(el,pair,'[data-method][aria-pressed=true]');
+});
+
 function closingMenu(reset){
  const found=closingRows(state.q);
  const areas=endAreas.filter(a=>found.some(r=>r.block===a));
@@ -226,6 +418,7 @@ function closingMenu(reset){
  $('pageTitle').textContent=rows.length?(searching?'相关结尾':state.area):'没找到相关结尾';
  $('sentences').classList.toggle('noResults',!rows.length);
  choose(rows[0]);
+ if(!media.matches&&rows.length){renderPairs();return}
  $('stageArea').innerHTML=rows.length?closingList(rows):'<button class="clear" type="button" data-clear>清空搜索</button>';
  window.essayFlow($('stageArea'));
  renderDetail();
@@ -244,7 +437,7 @@ function appendEndings(materialMode){
   $('stageArea').replaceChildren();choose(list[0]);
  }
  const head=state.q?'结尾升华':'这篇作文怎么收尾';
- $('stageArea').insertAdjacentHTML('beforeend',(rows.length?'<h2 class="relatedHeading">'+head+'</h2>':'')+closingList(list));
+ if(media.matches)$('stageArea').insertAdjacentHTML('beforeend',(rows.length?'<h2 class="relatedHeading">'+head+'</h2>':'')+closingList(list));
  rows.push(...list);
 }
 
@@ -255,20 +448,20 @@ function singlePair(plain,example,label){
    '<div class="originalBlock"><h2 class="originalLabel">'+label+'</h2><p>'+esc(plain)+'</p></div>'+
    example+'</section>';
 }
-function methodSelect(methods){
+function methodSelect(methods,index){
   if(!methods||methods.length<2)return '';
   return '<div class="methodOptions" role="group" aria-label="切换升级表达">'+methods.map((v,i)=>
-     '<button class="tint'+i+'" type="button" data-method="'+i+'" aria-pressed="'+(i=== (state.linked ? (state.linkedMethod??0) : state.method))+'">'+esc(v.method)+'</button>').join('')+'</div>';
+     '<button class="tint'+i+'" type="button" data-method="'+i+'" aria-pressed="'+(i===index)+'">'+esc(v.method)+'</button>').join('')+'</div>';
 }
-function upgrade({model,reference,methods,index=0,count=1,endId}){
+function upgrade({model,reference,methods,index=state.method,count=1,endId}){
   const raw=model.replace(/[【】]/g,'');
   const line=model.split(/【(.*?)】/g).map((part,i)=>i%2
     ? '<mark>'+esc(part)+'</mark>'
     : esc(part)).join('');
   const order=count>1?' '+('①②③④⑤⑥'[index]||String(index+1)):'';
   const slot=endId?' data-end-star="'+esc(endId)+'"':'';
-  return '<section class="upgradeBlock tint'+(endId?index:state.method)+(endId?' endPick':'')+'">'+
-    (methodSelect(methods)||'<div class="upgradeTitle"><h3>升级表达</h3></div>')+
+  return '<section class="upgradeBlock tint'+index+(endId?' endPick':'')+'">'+
+    (methodSelect(methods,index)||'<div class="upgradeTitle"><h3>升级表达</h3></div>')+
     '<blockquote class="modelText">'+line+'</blockquote>'+
     '<div class="actions clipTools"><span class="copyNotice endStatus" role="status"></span>'+
     '<button class="copy" data-copy="'+esc(raw)+'" aria-label="复制升级表达'+order+'" title="复制升级表达" type="button">'+icon('Copy')+'<span>复制</span></button>'+
@@ -305,11 +498,19 @@ function row(item) {
   return '<button type="button" class="sentence-row'+(item.ending?' endRow':'')+'" data-'+type+'="'+esc(idOf(item))+'" '+status+'>'+
     '<span class="plainLine">'+esc(item.text ?? item.original)+note+'</span><span class="lineArrow" aria-hidden="true"></span></button>';
 }
+function initialVersion(item){
+  return item?.ending ? item.preferred : item && state.q && !matches(item) ? Math.max(0,options(item).findIndex(matches)) : 0;
+}
 function choose(item) {
-  state.selected = item;
-  state.method = item?.ending ? item.preferred : item && state.q && !matches(item) ? Math.max(0,options(item).findIndex(matches)) : 0;
+  state.selected=item;
+  state.method=item&&!media.matches?versionFor(item):initialVersion(item);
 }
 function updateResults(reset=false) {
+  $('stageArea').setAttribute('aria-label','基础句');
+  watchPairs?.disconnect();
+  phraseObserver?.disconnect();
+  pairData.clear();
+  if(reset){pairVersions.clear();pairLinks.clear()}
   resetDetail();
   state.linked=false;
   delete state.linkedMethod;
@@ -361,6 +562,10 @@ function updateResults(reset=false) {
   $('pageTitle').textContent = rows.length ? title : '没找到相关句子';
   $('sentences').classList.toggle('noResults',!rows.length);
   choose((focusKey && rows.find(line=>line.scene.key===focusKey)) || rows[0]);
+  if(!media.matches){
+    appendEndings(materialMode);
+    if(rows.length){renderPairs(stages);return}
+  }
   if (!rows.length) {
     $('stageArea').innerHTML = '<button class="clear" type="button" data-clear>清空搜索</button>';
   } else if (materialMode) {
@@ -368,7 +573,7 @@ function updateResults(reset=false) {
   } else {
     $('stageArea').innerHTML = rows.map(s=>`<div class="sceneItem">${row(s)}</div>`).join('');
   }
-  appendEndings(materialMode);
+  if(media.matches)appendEndings(materialMode);
   window.essayFlow($('stageArea'));
   renderDetail();
 }
@@ -409,7 +614,7 @@ async function copy(button){
     const field=document.createElement('textarea');
     field.value=text;
     field.className='copyField';
-    $('detail').append(field);
+    (button.closest('.upgradeBlock')||$('detail')).append(field);
     field.select();
     try{ok=document.execCommand('copy');}catch{ok=false;}
     field.remove();
@@ -477,7 +682,10 @@ $('list').addEventListener('click', e=>{
   if (!button) return;
   if (byMaterial()) state.material=button.dataset.material;
   else if(endingMode())state.area=button.dataset.category;
-  else state.category=button.dataset.category;
+  else{
+    if(state.category!==button.dataset.category){pairVersions.clear();pairLinks.clear()}
+    state.category=button.dataset.category;
+  }
   updateResults();
   returnToList();
   if (!media.matches) $('list').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -609,7 +817,20 @@ function selectRow(item,i=0,expand=false){
   if(!item||!rows.includes(item))return;
   state.selected=item;
   state.method=i;
-  if(media.matches&&!expand)return;
+  if(!media.matches){
+    const id=idOf(item),pair=pairData.get(id);
+    const el=Array.from($('stageArea').querySelectorAll('[data-pair]')).find(b=>b.dataset.pair===id);
+    if(!pair||!el)return;
+    const linked=state.linked&&pair.link;
+    const index=(item.ending?item.picks:options(item))[i]?i:initialVersion(item);
+    const previous=versionFor(item),wasLinked=pairLinks.get(id);
+    state.method=index;pairVersions.set(id,index);
+    if(linked)pairLinks.set(id,state.linkedMethod??pair.link.preferred);
+    else pairLinks.delete(id);
+    if(previous!==index||wasLinked!==pairLinks.get(id))refreshPair(el,pair);
+    return;
+  }
+  if(!expand)return;
   const button=[...$('stageArea').querySelectorAll('.sentence-row')].find(b=>(b.dataset.line??b.dataset.scene)===idOf(item));
   if(button)placeDetail(button);
 }
@@ -624,6 +845,10 @@ function search(raw){
   close();
   $('query').value=raw.trim();
   state.q=norm(raw);
+  if(state.q==='按素材找'||state.q==='按描写找'){
+    showRoute(state.q==='按素材找'?'material':'scene');
+    $('query').value=state.q='';updateResults(true);return;
+  }
   if(endingWords.includes(state.q)){
     $('query').value=state.q='';
     showRoute('ending');updateResults(true);return;
@@ -636,7 +861,7 @@ function search(raw){
   if(scene&&!byMaterial())selectRow(scene);
 }
 function snapshot(){
-  const data={...state},value=$('query').value;
+  const data={...state},versions=[...pairVersions],links=[...pairLinks],value=$('query').value;
   // 沿用站内返回栈的一层。切换写法或换原句不会叠加历史记录。
   const modal=drawer.open?'menu':state.inlineVisit?'inline':'';
   const menuY=$('list').scrollTop;
@@ -657,6 +882,9 @@ function snapshot(){
     }
     close();
     Object.assign(state,data);
+    pairVersions.clear();pairLinks.clear();
+    for(const [id,v] of versions)pairVersions.set(id,v);
+    for(const [id,v] of links)pairLinks.set(id,v);
     showRoute(data.route);
     $('query').value=value;
     updateResults();
