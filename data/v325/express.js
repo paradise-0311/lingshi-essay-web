@@ -281,7 +281,23 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
   const order=e=>e.v.options.findIndex(o=>o.ref===e.o.ref.replace(/\.line\d+$/,''));
   return [...sets.values()].map(group=>group.sort((a,b)=>order(a)-order(b)||(a.level??0)-(b.level??0)));
  }
- function countGroups(){return bundles(favorites()).length}
+ function countGroups(){
+  const groups=bundles(favorites()).map(g=>g.map(e=>e.excerpt?clipKey(e.excerpt):e.o.ref));
+  const indexed=new Set(groups.flat());
+  const missing=new Set(saved.filter(k=>!indexed.has(k)));
+  if(missing.size){
+   // 接续刚才已加载过的其他栏目。无法确认某组的归属时，等素材库完成加载再显示数字。
+   for(const group of boot.knownGroups()){
+    if(!group.some(k=>missing.has(k)))continue;
+    if(group.some(k=>indexed.has(k)))return null;
+    const active=group.filter(k=>missing.delete(k));
+    if(active.length)groups.push(active);
+   }
+   if(missing.size)return null;
+  }
+  boot.rememberGroups(groups);
+  return groups.length;
+ }
  function collectionTitle(group){
   const {v,o,level}=group[0];
   return v.title+(level!=null&&group.every(e=>e.o.name===o.name)?' · '+o.name:'')+(o.ref.startsWith('word.')?' · 写法示范':'');
@@ -290,7 +306,64 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
   if(e.level==null)return e.o.name;
   return (group.some(x=>x.o.name!==e.o.name)?e.o.name+' · ':'')+levels[e.level];
  }
+ const place=e=>Math.max(0,e.v.options.findIndex(v=>v.ref===e.o.ref));
+ function writingTitle(e){
+  if(e.v.ending)return '升级表达'+(e.v.options.length>1?' '+('①②③④⑤⑥'[place(e)]||String(place(e)+1)):'');
+  return '升级表达'+(e.v.options.length>1?' · '+e.o.name:'');
+ }
+ const plainLabel=v=>v.prompt?'描写情境':'原表达';
+ function writingCard(group){
+  const v=group[0].v,box=el('section','','wordChoice collectedGroup writingGroup');
+  if(v.ending)box.append(el('h3',v.title,'savedTopic'));
+  box.append(el('div',plainLabel(v),'savedLabel'),el('p',v.plain,'wordPlain'));
+  const tabs=el('div','','savedChoices'),panels=[];
+  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','切换已收藏的表达');
+  function selectSaved(i){
+   panels.forEach((part,pos)=>{
+    part.hidden=i!==pos;
+    tabs.children[pos].setAttribute('aria-pressed',String(pos===i));
+   });
+  }
+  if(group.length>1)box.append(tabs);
+  for(const [i,e] of group.entries()){
+   const part=el('div','','wordStep tint'+place(e)),line=example(e.o.lines[0],e.o.ink||[]);
+   const tools=el('div','','clipTools'),status=el('span','','copyNotice');
+   status.setAttribute('role','status');
+   const copy=button('',async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(line.textContent);ok=true}catch{
+     const range=document.createRange();range.selectNodeContents(line);
+     const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+     try{ok=document.execCommand('copy')}catch{}
+     if(ok)sel.removeAllRanges();
+    }
+    status.classList.toggle('failed',!ok);
+    status.textContent=ok?'已复制':'已选中文字，请长按或用快捷键复制';
+    copy.querySelector('span').textContent=ok?'已复制':'复制';
+    clearTimeout(copy.timer);
+    copy.timer=setTimeout(()=>{copy.querySelector('span').textContent='复制';status.textContent='';status.classList.remove('failed')},2100);
+   },'copy');
+   copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg><span>复制</span>';
+   copy.setAttribute('aria-label','复制'+writingTitle(e));
+   tools.append(status,copy,favorite(e.o.ref,true));
+   if(group.length>1){
+    const title=v.ending?'表达'+('一二三四五六'[place(e)]||String(place(e)+1)):e.o.name;
+    const pick=button(title,()=>selectSaved(i),'tint'+place(e));
+    pick.setAttribute('aria-pressed',String(i===0));
+    tabs.append(pick);
+    part.hidden=i!==0;
+    panels.push(part);
+   }else part.append(el('div',writingTitle(e),'savedChoice'));
+   part.append(line,tools);
+   box.append(part);
+  }
+  return box;
+ }
  function groupText(group){
+  if(group[0].v?.ending||group[0].v?.writing){
+   const v=group[0].v;
+   return [v.ending?v.title:'',plainLabel(v),v.plain,...group.flatMap(e=>[writingTitle(e),...e.o.lines])].filter(Boolean).join('\n');
+  }
   if(group.length===1)return toText(group[0]);
   const lines=[collectionTitle(group),group[0].v.plain];
   for(const [i,e] of group.entries()){
@@ -301,6 +374,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
  }
  function collections(groups){
   return groups.map(group=>{
+   if(group[0].v?.ending||group[0].v?.writing)return writingCard(group);
    if(group.length===1)return card(group[0],true);
    const {v}=group[0],box=el('section','','wordChoice collectedGroup');
    box.append(el('h3',collectionTitle(group)),original(v));
@@ -441,9 +515,13 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
   else $('backToSamples').focus({preventScroll:true});
   detail.scrollTop=0;updateSaves();
  }
- function readingCard(r,archive=false,solo=false){
+ function excerptCard(r){
   const part=el('section','','wordChoice excerptCard');
   part.dataset.excerpt=r.id;
+  return part;
+ }
+ function readingCard(r,archive=false,solo=false){
+  const part=excerptCard(r);
   if(solo)part.append(el('h3',r.title,'excerptTitle'));
   else part.append(head(r.title,clipKey(r),null,archive));
   if(r.background&&solo)part.append(el('p','情境　'+r.background,'readingNote'));
@@ -510,12 +588,18 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
    else{state.group='';state.query='';overview();category(r.cat);window.scrollTo(0,0)}
   });
  }
- function pairedReadings(box,v,chosen){
-  const ids=(chosen.readIds||[]).filter(id=>sources[id]?.group==='名家选读' && chosen.name.split('、').every(t=>sources[id].quote.includes(t)));
+ function pairedReadings(box,chosen){
+  const terms=chosen.name.split('、');
+  const ids=(chosen.readIds||[]).filter(id=>sources[id]?.group==='名家选读' && terms.every(t=>sources[id].quote.includes(t)));
   if(!ids.length)return;
   const group=el('section','','readingSet');
   group.append(el('h3','名家原句','readingTitle'));
-  for(const id of ids)group.append(readingCard(sources[id]));
+  // 同一句可能对应不同升级词。这里只标当前词，解读留在例句库。
+  for(const id of ids){
+   const r=sources[id],part=excerptCard(r);
+   part.append(head(r.title.replace(/》节选$/,'》'),clipKey(r)),example(r.quote,terms));
+   group.append(part);
+  }
   box.append(group);
  }
  function presentComparison(b,title,box){
@@ -546,7 +630,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
    box.append(row);
   });
   if(v.compareTip)box.append(el('p',v.compareTip,'compareWords'));
-  pairedReadings(box,v,chosen);
+  pairedReadings(box,chosen);
   presentComparison(b,v.base+'　/　'+v.title+' · 对照写法',box);
  }
  function pickRow({v,featured}){
@@ -588,7 +672,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
    }
    if(o.sentenceRef&&!boot.has('sentence')&&!(o.src===151&&o.name==='通红')){
     return {link:'看“'+o.name+'”的句子 →',target:()=>{
-     const follow=()=>{const e=entries.get(o.sentenceRef);if(e)openSentence(b,e.v,e,{v,o});else compareSentences(b,v,o)};
+     const follow=()=>{const e=entries.get(o.sentenceRef);if(e)openSentence(b,e.v,e,o);else compareSentences(b,v,o)};
      if(!requireParts(boot.has('quote')?['sentence']:['sentence','related'],follow,'句子升级'))follow();
     }};
    }
@@ -597,7 +681,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
     if(shown.length===1)return {link:'看“'+v.base+'”的其他用法 →',target:()=>{overview();if(mode!=='word')select('word');showBase(v.base)}};
     return {link:'对照这几种写法 →',target:()=>compareSentences(b,v,o)};
    }
-   return {link:'看“'+o.name+'”的句子 →',target:()=>openSentence(b,entry.v,entry,{v,o})};
+   return {link:'看“'+o.name+'”的句子 →',target:()=>openSentence(b,entry.v,entry,o)};
   }
   function choose(o){
    box.dataset.term=o.name;box.dataset.example=o.ref;
@@ -620,7 +704,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
      }
     }
    }
-   readingsBox.replaceChildren();pairedReadings(readingsBox,v,o);
+   readingsBox.replaceChildren();pairedReadings(readingsBox,o);
    if(currentSheet?.content===box){
     Object.assign(currentSheet,destination(o));
     related.textContent=currentSheet.link;related.onclick=currentSheet.target;
@@ -643,7 +727,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
   const title=index>=0?angles(v)[index]||v.title:v.title;
   const box=scene(v,ref);
   if(from){
-   pairedReadings(box,from.v,from.o);
+   pairedReadings(box,from);
    presentComparison(b,v.base+'　/　'+title,box);return;
   }
   const choice=ref?.o||(v.options.length===1?v.options[0]:null);
@@ -696,7 +780,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
  function heading(title,reset){
   const head=el('div','','listHeading');
   head.append(el('h2',title));
-  if(reset)head.append(button('返回分类',reset));
+  if(reset)head.append(button(state.query&&state.query!=='精选用例'?'清空搜索':'返回分类',reset,'readBase'));
   list.append(head);return head;
  }
  let appendPage=null;
@@ -719,7 +803,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
   }
   appendPage=()=>{if(n<rows.length)append()};
   append();
-  if(!rows.length)table.append(el('p','暂时没找到，可以换个分类看看。','emptyMessage'));
+  if(!rows.length)table.append(el('p',state.query?'换个关键词试试。':'这个分类下暂时没有结果。','emptyMessage'));
  }
  function showBase(base){
   const v=words.find(x=>x.base===base);
@@ -765,7 +849,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
     const bases=unique(resultList(q).map(v=>v.base));
     rows=words.filter(v=>bases.includes(v.base));
    }
-   heading('“'+state.query+'”的用法',()=>search(''));
+   heading(rows.length?'“'+state.query+'”的用法':'没找到相关词语',()=>{search('');input.focus()});
   }else{
    const base=state.base,w=readings[base];
    const h=heading(theme[base]||'“'+base+'”可以怎样写？');
@@ -775,6 +859,11 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
     h.append(button('精选 · '+pick.name,e=>openWord(e.currentTarget,row,pick),'readBase'));
    }
    if(w)h.append(button('原文选读 · '+w.ids.length,e=>openReadings(e.currentTarget,base),'readBase'));
+   const links=[...h.querySelectorAll('.readBase')];
+   if(links.length){
+    const actions=el('div','','wordExtras');
+    actions.append(...links);h.append(actions);h.classList.add('wordHeading');
+   }
   }
   const multi=unique(rows.map(v=>v.base)).length>1;
   keys.hidden=state.cat<0||!!q;
@@ -814,9 +903,10 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
     norm(r.author)===q||r.focus===q?5:r.bases.includes(q)?4:norm(r.quote).includes(q)?3:2;
    rows.sort((a,b)=>score(b)-score(a));
   }
-  const h=heading(rows.length+' 条例句');
+  const h=heading(rows.length?rows.length+' 条例句':'没找到相关例句');
   h.querySelector('h2').setAttribute('aria-live','polite');
-  if(q||state.group||state.cat>=0)h.append(button('重置',resetQuotes,'readBase'));
+  if(q)h.append(button('清空搜索',()=>{search('');input.focus()},'readBase'));
+  else if(state.group||state.cat>=0)h.append(button('清除筛选',resetQuotes,'readBase'));
   renderRows(rows,quoteRow);
  }
  function category(i){

@@ -1,6 +1,6 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.10",
+  "version": "3.2.16",
   "engine": "1.2",
   "date": "2026-12-30",
   "essays": 61,
@@ -43,7 +43,13 @@
       "wordScenes": 58,
       "wordSamples": 68,
       "scenes": 168,
-      "variants": 369
+      "variants": 369,
+      "endings": {
+        "topics": 23,
+        "sentences": 69,
+        "materials": 18,
+        "scenes": 6
+      }
     },
     "featuredWords": 110,
     "featuredOriginals": 42,
