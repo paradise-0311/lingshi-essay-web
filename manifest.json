@@ -1,5 +1,5 @@
 {
-  "version": "3.2.16",
+  "version": "3.2.17",
   "files": {
     "data/v321/books/FW-0002.js": {
       "bytes": 22525,
@@ -327,7 +327,7 @@
     },
     "index.html": {
       "bytes": 70350,
-      "sha256": "c2c1b547cf7ac956fa43fb9ddfc98c4234c76681239db6807c94e86474ba9e7e"
+      "sha256": "f9ee20b9c329119ebd1a9fe3857612ab7c755c10aa2950a49c929165faeb4282"
     },
     "data/v325/express.js": {
       "bytes": 74207,
@@ -386,8 +386,8 @@
       "sha256": "f70765167595c00936beb5aa2b1d68406ba22962138853f0869ec9e90c7eaf6c"
     },
     "data/v325/writing.js": {
-      "bytes": 203170,
-      "sha256": "6bd91e66fe18955eaf5fb802f8df0fffbeac6ea006f00e37728723156ce698a5"
+      "bytes": 205033,
+      "sha256": "72cfdb220de52b17e04d0610b7aea362bd8695abd52b073aa74410af3377dde8"
     },
     "src/favicon-32.png": {
       "bytes": 931,
