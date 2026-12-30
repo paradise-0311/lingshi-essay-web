@@ -996,6 +996,11 @@ function navigate(dest,{direct,params,input,book,step,edit}={},action,keys=[],an
   const key={word:'express',sentence:'sentence',quote:'quotes'}[dest];
   const query=params?.get(key)?.slice(0,300);
   if(query)express.search(query);
+  const ref=dest==='word'&&params?.get('lesson');
+  if(ref&&/^word\.\d+\.\d+(?:\.pick)?$/.test(ref))queueMicrotask(()=>{
+   express.openExample(ref);
+   document.dispatchEvent(new Event('essayresults'));
+  });
  }else{
   const next=dest==='embedded'?'home':dest;
   if(next==='home'&&!$('start').hidden)materials.show();
@@ -1059,7 +1064,7 @@ function connectHistory(){
  // phrases and personalized prompt results stay out of both the URL and state.
  function address(s){
   const url=new URL(location.href);
-  for(const key of ['study','id','step','view','para','find','q','express','sentence','quotes','page'])url.searchParams.delete(key);
+  for(const key of ['study','id','step','view','para','find','q','express','lesson','sentence','quotes','page'])url.searchParams.delete(key);
   if(s.studio){
    url.searchParams.set('study',s.studio.id);
    url.searchParams.set('step',s.studio.step);
@@ -1067,6 +1072,10 @@ function connectHistory(){
    url.searchParams.set('id',s.readId);
    if(s.readSpot)url.searchParams.set('view','full');
    if(s.readSpot&&s.readSpot!=='full')url.searchParams.set('para',s.readSpot);
+  }else if(s.exp?.lesson&&s.exp.base){
+   // Share only a public lesson ID and its base word, never the student's search text.
+   url.searchParams.set('express',s.exp.base);
+   url.searchParams.set('lesson',s.exp.lesson);
   }
   return url.href;
  }

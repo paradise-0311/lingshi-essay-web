@@ -1,15 +1,15 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.9",
+  "version": "3.2.10",
   "engine": "1.2",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "essays": 61,
   "paragraphs": 517,
   "exercises": 183,
   "topicNames": 35,
   "manifest": "manifest.json",
   "expression": {
-    "words": 103,
+    "words": 106,
     "scenes": 112,
     "examples": 147,
     "pairs": 34,
@@ -21,19 +21,19 @@
     "topics": 45,
     "stories": 61,
     "expressionCategories": 8,
-    "basicWords": 103,
-    "wordContexts": 395,
-    "wordChoices": 738,
+    "basicWords": 106,
+    "wordContexts": 356,
+    "wordChoices": 688,
     "sentenceExamples": 168,
     "examplesWithSources": 592,
     "primary": 327,
     "extended": 154,
     "transfer": 111,
-    "contextsWithReadings": 273,
-    "wordGroupsWithReadings": 102,
-    "wordComparisons": 28,
+    "contextsWithReadings": 125,
+    "wordGroupsWithReadings": 104,
+    "wordComparisons": 250,
     "highlightedExcerpts": 592,
-    "wordParagraphLinks": 68,
+    "wordParagraphLinks": 0,
     "writing": {
       "materials": 19,
       "stages": 96,
@@ -45,12 +45,17 @@
       "scenes": 168,
       "variants": 369
     },
-    "featuredWords": 111,
-    "featuredOriginals": 52,
+    "featuredWords": 110,
+    "featuredOriginals": 42,
     "idioms": {
       "words": 25,
       "sentences": 38
-    }
+    },
+    "wordUses": 688,
+    "wordExamples": 688,
+    "wordSteps": 2064,
+    "directLiteraryQuotes": 141,
+    "wordsWithDirectQuotes": 135
   },
   "start": "portal"
 }
