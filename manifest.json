@@ -1,5 +1,5 @@
 {
-  "version": "3.2.21",
+  "version": "3.2.22",
   "files": {
     "data/v321/books/FW-0002.js": {
       "bytes": 22525,
@@ -326,12 +326,12 @@
       "sha256": "3a6b962d65d843cff8e1a57dcc6e6f3e84f5148d18c652da9bc0925e2698c4eb"
     },
     "index.html": {
-      "bytes": 71654,
-      "sha256": "dc1663e70a76680056808a3fcfb310af26e33400451e86b22d562ba37cf63c76"
+      "bytes": 71783,
+      "sha256": "25ec2b0c854fa42dea0def8a089d9a4a0ebb7e98104f16172c84cbc2eb852c5b"
     },
     "data/v325/express.js": {
-      "bytes": 78202,
-      "sha256": "2dd94bf4e8f3039a949885b5b401c1b7207e44339484967021aa0c0ee8f12a5e"
+      "bytes": 78192,
+      "sha256": "007b80a2e3b546fe7388c697d61b91c2c0e17757fc72418a2e5dca32937586f5"
     },
     "data/v325/group0.js": {
       "bytes": 156952,
@@ -386,8 +386,8 @@
       "sha256": "f70765167595c00936beb5aa2b1d68406ba22962138853f0869ec9e90c7eaf6c"
     },
     "data/v325/writing.js": {
-      "bytes": 238943,
-      "sha256": "f69e693e9bc566854327bc7e2e788826595d983f7039307aee096ed7587aec48"
+      "bytes": 238187,
+      "sha256": "7dd4e9edc2ad381083129cca3ab57b66901702c4618b8b947b1d359a93a5986d"
     },
     "src/favicon-32.png": {
       "bytes": 931,

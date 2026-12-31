@@ -456,7 +456,7 @@ window.ESSAY_EXPRESSION = function ({openRead,say,totalClips,bookmarks,onSave,on
  function collections(groups){
   function register(box){window.essayFlow(box);return box}
   return groups.map(group=>{
-   if(group[0].v?.ending||group[0].v?.writing)return register(writingCard(group));
+   if(group[0].v?.ending||group[0].v?.writing)return writingCard(group);
    if(group.length===1)return register(card(group[0],true));
    const {v}=group[0],box=el('section','','wordChoice collectedGroup');
    box.append(el('h3',collectionTitle(group)),original(v));

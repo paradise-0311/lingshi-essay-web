@@ -1,8 +1,8 @@
 {
   "name": "妙笔生花",
-  "version": "3.2.21",
+  "version": "3.2.22",
   "engine": "1.2",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "essays": 61,
   "paragraphs": 517,
   "exercises": 183,
@@ -48,7 +48,8 @@
         "topics": 23,
         "sentences": 69,
         "materials": 18,
-        "scenes": 6
+        "scenes": 6,
+        "originals": 64
       }
     },
     "featuredWords": 110,
